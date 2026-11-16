@@ -43,6 +43,22 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
     Route::get('/dashboard', [PasienController::class, 'index'])->name('dashboard');
+
+    //management pasien
+    Route::get('/pasien/create', [PasienController::class, 'create'])->name('pasien.create');
+    Route::post('/pasien', [PasienController::class, 'store'])->name('pasien.store');
+    Route::get('/pasien/{pasien}/edit', [PasienController::class, 'edit'])->name('pasien.edit');
+    Route::put('/pasien/{pasien}', [PasienController::class, 'update'])->name('pasien.update'); 
+
+    //aksi akun pasien (APK)
+    Route::post('/pasien/{pasien}/buat-akun', [PasienController::class, 'buatAkun'])->name('pasien.buat-akun');
+    Route::post('/pasien/{pasien}/reset-password', [PasienController::class, 'resetPassword'])->name('pasien.reset-password');
+
+    // Manajemen Antrian
+    Route::get('/antrian', [AntrianController::class, 'index'])->name('antrian.index');
+    Route::post('/antrian', [AntrianController::class, 'store'])->name('antrian.store');
+    Route::post('/antrian/{antrian}/batal', [AntrianController::class, 'batal'])->name('antrian.batal');
+
 });
 
 Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->name('dokter.')->group(function () {
