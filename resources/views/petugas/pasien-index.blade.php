@@ -47,7 +47,7 @@
             <td>
                 <div class="btn-group">
                     <a href="{{ route('petugas.pasien.edit', $p->id) }}" class="btn">Ubah</a>
-                    <button class="btn" onclick="alert('Fitur antrian akan kita buat selanjutnya.')">Buat Antrian</button>
+                    <a href="{{ route('petugas.antrian.index', ['pasien_id' => $p->id]) }}" class="btn btn-dark">Buat Antrian</a>
                     
                     @if($p->user_id)
                         <form action="{{ route('petugas.pasien.reset-password', $p->id) }}" method="POST" onsubmit="return confirm('Reset password akun pasien ini?')">

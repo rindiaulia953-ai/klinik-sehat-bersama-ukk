@@ -79,7 +79,7 @@
                 @elseif(Auth::check() && Auth::user()->role === 'petugas')
                     <div class="menu-title">MENU PETUGAS</div>
                     <a href="{{ route('petugas.dashboard') }}" class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">Pasien</a>
-                    <a href="#" class="menu-item">Antrian</a>
+                    <a href="{{ route('petugas.antrian.index') }}" class="menu-item {{ request()->routeIs('petugas.antrian.*') ? 'active' : '' }}">Antrian</a>
                     <a href="#" class="menu-item">Stok Masuk</a>
                     <a href="#" class="menu-item">Harga Jual Obat</a>
                 @elseif(Auth::check() && Auth::user()->role === 'dokter')

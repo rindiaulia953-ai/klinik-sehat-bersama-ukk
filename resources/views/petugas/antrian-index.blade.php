@@ -99,13 +99,14 @@
             <div style="margin-bottom: 15px;">
                 <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Pasien (nama atau NIK)</label>
                 <select name="pasien_id" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
-                    <option value="">-- Pilih Pasien --</option>
-                    @foreach($pasiens as $p)
-                        <option value="{{ $p->id }}" {{ old('pasien_id') == $p->id ? 'selected' : '' }}>
-                            {{ $p->nama }} ({{ $p->no_rm }})
-                        </option>
-                    @endforeach
-                </select>
+    <option value="">-- Pilih Pasien --</option>
+    @foreach($pasiens as $p)
+        <!-- Ubah bagian selected ini -->
+        <option value="{{ $p->id }}" {{ old('pasien_id', $selectedPasienId) == $p->id ? 'selected' : '' }}>
+            {{ $p->nama }} ({{ $p->no_rm }})
+        </option>
+    @endforeach
+</select>
             </div>
 
             <div style="display: flex; gap: 15px; margin-bottom: 15px;">
@@ -151,32 +152,40 @@
 </style>
 
 <script>
-    // Buka modal otomatis jika ada error validasi (seperti pasien punya antrian aktif)
-    @if($errors->any())
+    // Cek jika ada error validasi ATAU ada kiriman selectedPasienId dari halaman pasien
+    @if($errors->any() || $selectedPasienId)
         document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('modal-antrian').style.display = 'flex';
+            var modal = document.getElementById('modal-antrian');
+            if(modal) modal.style.display = 'flex';
+            
+            // Panggil fungsi update nomor antrian agar preview muncul
+            updateNomorAntrian(); 
         });
     @endif
 
     function openModal() {
-        document.getElementById('modal-antrian').style.display = 'flex';
+        var modal = document.getElementById('modal-antrian');
+        if(modal) modal.style.display = 'flex';
     }
 
     function closeModal() {
-        document.getElementById('modal-antrian').style.display = 'none';
+        var modal = document.getElementById('modal-antrian');
+        if(modal) modal.style.display = 'none';
     }
 
-    // Fitur preview nomor antrian
     function updateNomorAntrian() {
         var select = document.getElementById('poli_id');
+        if(!select) return;
         var selectedOption = select.options[select.selectedIndex];
         var kode = selectedOption.getAttribute('data-kode');
         
-        if(kode) {
-            // Tampilan preview saja, angka pastinya di-generate oleh server
-            document.getElementById('preview_nomor').value = kode + '-XXX (Otomatis)';
-        } else {
-            document.getElementById('preview_nomor').value = 'Otomatis';
+        var preview = document.getElementById('preview_nomor');
+        if(preview) {
+            if(kode) {
+                preview.value = kode + '-XXX (Otomatis)';
+            } else {
+                preview.value = 'Otomatis';
+            }
         }
     }
 </script>

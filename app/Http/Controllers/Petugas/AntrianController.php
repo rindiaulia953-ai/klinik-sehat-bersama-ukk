@@ -12,10 +12,13 @@ use Carbon\Carbon;
 
 class AntrianController extends Controller
 {
-    public function index(Request $request)
+        public function index(Request $request)
     {
         $tanggal = Carbon::today();
         $filterPoli = $request->query('poli_id');
+        
+        // TAMBAHAN: Tangkap ID pasien dari URL
+        $selectedPasienId = $request->query('pasien_id'); 
 
         $antrians = Antrian::with(['pasien', 'poli'])
             ->where('tanggal', $tanggal)
@@ -27,9 +30,10 @@ class AntrianController extends Controller
             ->get();
 
         $polis = Poli::all();
-        $pasiens = Pasien::orderBy('nama')->get(); // Untuk dropdown modal
+        $pasiens = Pasien::orderBy('nama')->get(); 
 
-        return view('petugas.antrian-index', compact('antrians', 'polis', 'pasiens', 'filterPoli', 'tanggal'));
+        // Kirim $selectedPasienId ke view
+        return view('petugas.antrian-index', compact('antrians', 'polis', 'pasiens', 'filterPoli', 'tanggal', 'selectedPasienId'));
     }
 
     public function store(Request $request)

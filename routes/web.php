@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Petugas\AntrianController;
 use App\Http\Controllers\Petugas\PasienController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\PasswordController;

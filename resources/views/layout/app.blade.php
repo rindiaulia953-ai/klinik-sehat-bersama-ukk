@@ -74,10 +74,15 @@
                 @if(Auth::user()->role === 'admin')
                     <div class="menu-title">MENU ADMIN</div>
                     <a href="{{ route('admin.dashboard') }}" class="menu-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Kelola Akun Staf</a>
-                @elseif(Auth::check() && Auth::user()->role === 'petugas')
+               @elseif(Auth::check() && Auth::user()->role === 'petugas')
     <div class="menu-title">MENU PETUGAS</div>
+    
     <a href="{{ route('petugas.dashboard') }}" class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">Pasien</a>
+    
+    <!-- UBAH BAGIAN INI -->
     <a href="{{ route('petugas.antrian.index') }}" class="menu-item {{ request()->routeIs('petugas.antrian.index') ? 'active' : '' }}">Antrian</a>
+    
+    <!-- Menu di bawahnya biarkan dulu -->
     <a href="#" class="menu-item">Stok Masuk</a>
     <a href="#" class="menu-item">Harga Jual Obat</a>
                 @elseif(Auth::user()->role === 'dokter')
