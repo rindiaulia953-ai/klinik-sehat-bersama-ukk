@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Petugas\PasienController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\PasswordController;
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -29,9 +30,15 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [StaffController::class, 'index'])->name('dashboard');
     
-    // Tambahan untuk fitur Tambah Akun
+    // Tambah Akun
     Route::get('/staff/create', [StaffController::class, 'create'])->name('staff.create');
     Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    
+    // Aksi Baru: Ubah, Reset, Nonaktifkan
+    Route::get('/staff/{user}/edit', [StaffController::class, 'edit'])->name('staff.edit');
+    Route::put('/staff/{user}', [StaffController::class, 'update'])->name('staff.update');
+    Route::post('/staff/{user}/reset-password', [StaffController::class, 'resetPassword'])->name('staff.reset');
+    Route::post('/staff/{user}/deactivate', [StaffController::class, 'deactivate'])->name('staff.deactivate');
 });
 
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
@@ -40,4 +47,9 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
 
 Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->name('dokter.')->group(function () {
     Route::view('/dashboard', 'dokter.dashboard')->name('dashboard');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/ganti-password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/ganti-password', [PasswordController::class, 'update'])->name('password.update');
 });

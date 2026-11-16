@@ -88,8 +88,8 @@
                 @endif
             </div>
             <div class="sidebar-bottom">
-                <a href="#" class="menu-item">Ganti Password</a>
-            </div>
+    <a href="{{ route('password.edit') }}" class="menu-item {{ request()->routeIs('password.edit') ? 'active' : '' }}">Ganti Password</a>
+</div>
         </aside>
 
         <!-- PAGE CONTENT -->

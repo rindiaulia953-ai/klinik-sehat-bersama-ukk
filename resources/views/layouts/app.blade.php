@@ -90,8 +90,8 @@
                 @endif
             </div>
             <div class="sidebar-bottom">
-                <a href="#" class="menu-item">Ganti Password</a>
-            </div>
+    <a href="{{ route('password.edit') }}" class="menu-item">Ganti Password</a>
+</div>
         </aside>
 
         <!-- AREA KONTEN DINAMIS -->
