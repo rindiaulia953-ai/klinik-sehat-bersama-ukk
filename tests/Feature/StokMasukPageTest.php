@@ -41,6 +41,37 @@ class StokMasukPageTest extends TestCase
             ->assertSee('BATCH-001');
     }
 
+    public function test_petugas_can_open_stock_overview_and_view_batch_details(): void
+    {
+        $petugas = User::create([
+            'name' => 'Petugas Stok',
+            'username' => 'petugas-stok-overview',
+            'password' => 'password',
+            'role' => 'petugas',
+            'is_active' => true,
+        ]);
+        $obat = Obat::create([
+            'kode' => 'OBT-004',
+            'nama' => 'Vitamin C',
+            'satuan' => 'Tablet',
+        ]);
+        StokBatch::create([
+            'obat_id' => $obat->id,
+            'nomor_batch' => 'BATCH-004',
+            'tanggal_kedaluwarsa' => today(),
+            'jumlah' => 12,
+        ]);
+
+        $this->actingAs($petugas)
+            ->get(route('petugas.obat.stok'))
+            ->assertOk()
+            ->assertSee('Stok Obat')
+            ->assertSee('Vitamin C')
+            ->assertSee('12')
+            ->assertSee('modal-batch-' . $obat->id)
+            ->assertSee('Hampir Kedaluwarsa');
+    }
+
     public function test_petugas_can_open_and_update_obat_sale_price(): void
     {
         $petugas = User::create([

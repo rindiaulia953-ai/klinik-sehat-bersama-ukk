@@ -70,6 +70,9 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
     Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
     Route::post('/stok-masuk', [StokMasukController::class, 'store'])->name('stok-masuk.store');
 
+    // Rute Stok Obat
+    Route::get('/stok-obat', [ObatController::class, 'stok'])->name('obat.stok');
+
     // Manajemen Penyerahan Obat
     Route::get('/penyerahan', [PenyerahanObatController::class, 'index'])->name('penyerahan.index');
     Route::get('/penyerahan/{antrian}', [PenyerahanObatController::class, 'show'])->name('penyerahan.show');

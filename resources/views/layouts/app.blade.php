@@ -85,7 +85,8 @@
                     <a href="{{ route('petugas.dashboard') }}" class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">Pasien</a>
                     <a href="{{ route('petugas.antrian.index') }}" class="menu-item {{ request()->routeIs('petugas.antrian.*') ? 'active' : '' }}">Antrian</a>
                     <a href="{{ route('petugas.stok-masuk.index') }}" class="menu-item {{ request()->routeIs('petugas.stok-masuk.*') ? 'active' : '' }}">Stok Masuk</a>
-                    <a href="{{ route('petugas.obat.index') }}" class="menu-item {{ request()->routeIs('petugas.obat.*') ? 'active' : '' }}">Harga Jual Obat</a>
+                    <a href="{{ route('petugas.obat.stok') }}" class="menu-item {{ request()->routeIs('petugas.obat.stok') ? 'active' : '' }}">Stok Obat</a>
+                    <a href="{{ route('petugas.obat.index') }}" class="menu-item {{ request()->routeIs('petugas.obat.index') ? 'active' : '' }}">Harga Jual Obat</a>
                 @elseif(Auth::check() && Auth::user()->role === 'dokter')
     <div class="menu-title">MENU DOKTER</div>
     <a href="{{ route('dokter.dashboard') }}" class="menu-item {{ request()->routeIs('dokter.dashboard') ? 'active' : '' }}">Antrian Poli</a>

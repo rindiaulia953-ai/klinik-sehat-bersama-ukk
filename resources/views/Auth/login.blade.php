@@ -6,33 +6,96 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         * { box-sizing: border-box; }
-        body { font-family: system-ui, sans-serif; background: #f1f5f9; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-        .card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.08); width: 100%; max-width: 380px; }
-        h1 { margin: 0 0 .25rem; font-size: 1.25rem; }
-        p.sub { color: #64748b; margin: 0 0 1.5rem; font-size: .875rem; }
-        label { display: block; font-size: .85rem; color: #334155; margin-bottom: .35rem; }
-        input { width: 100%; padding: .65rem .75rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 1rem; font-size: .95rem; }
-        input:focus { outline: 2px solid #2563eb; border-color: transparent; }
-        button { width: 100%; padding: .75rem; background: #2563eb; color: #fff; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
-        .error { background: #fee2e2; color: #991b1b; padding: .6rem .8rem; border-radius: 6px; font-size: .85rem; margin-bottom: 1rem; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            display: grid;
+            place-items: center;
+            background: #fff;
+            color: #292929;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            width: 100%;
+            max-width: 456px;
+            padding: 25px 40px 32px;
+            border: 2px solid #777;
+            border-radius: 10px;
+            background: #fff;
+        }
+        .brand { margin-bottom: 17px; text-align: center; }
+        .brand-mark {
+            width: 64px;
+            height: 60px;
+            margin: 0 auto 17px;
+            border: 1px solid #888;
+            border-radius: 6px;
+            background:
+                linear-gradient(135deg, transparent 49.3%, #c7c7c7 50%, transparent 50.7%),
+                linear-gradient(45deg, transparent 49.3%, #c7c7c7 50%, transparent 50.7%);
+        }
+        h1 { margin: 0 0 7px; font-size: 18px; line-height: 1.3; }
+        .sub { margin: 0; color: #777; font-size: 14px; }
+        label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 700; }
+        input {
+            width: 100%;
+            height: 40px;
+            margin-bottom: 17px;
+            padding: 8px 12px;
+            border: 2px solid #999;
+            border-radius: 5px;
+            background: #fff;
+            font: inherit;
+        }
+        input:focus { outline: 2px solid #555; outline-offset: 2px; }
+        button {
+            width: 100%;
+            min-height: 40px;
+            margin-top: 11px;
+            border: 0;
+            border-radius: 5px;
+            background: #292929;
+            color: #fff;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover { background: #111; }
+        .error {
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border: 1px solid #fecaca;
+            border-radius: 5px;
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 13px;
+        }
+        @media (max-width: 480px) {
+            .card { padding: 24px; }
+            h1 { font-size: 17px; }
+        }
     </style>
 </head>
 <body>
     <form class="card" method="POST" action="{{ route('login.attempt') }}">
         @csrf
-        <h1>Klinik Sehat Bersama</h1>
-        <p class="sub">Masuk untuk Admin / Petugas / Dokter</p>
+        <header class="brand">
+            <div class="brand-mark" aria-hidden="true"></div>
+            <h1>Klinik Pratama "Sehat Bersama"</h1>
+            <p class="sub">Login Admin, Petugas, dan Dokter</p>
+        </header>
 
         @if ($errors->any())
             <div class="error">{{ $errors->first() }}</div>
         @endif
 
-        <label>Username</label>
-        <input type="text" name="username" value="{{ old('username') }}" required autofocus>
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" value="{{ old('username') }}" placeholder="username" autocomplete="username" required autofocus>
 
-        <label>Password</label>
-        <input type="password" name="password" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
 
         <button type="submit">Masuk</button>
     </form>
