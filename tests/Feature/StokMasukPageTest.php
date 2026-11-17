@@ -6,6 +6,7 @@ use App\Models\Obat;
 use App\Models\StokBatch;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -38,6 +39,73 @@ class StokMasukPageTest extends TestCase
             ->assertSee('Stok Masuk')
             ->assertSee('Paracetamol')
             ->assertSee('BATCH-001');
+    }
+
+    public function test_petugas_can_open_and_update_obat_sale_price(): void
+    {
+        $petugas = User::create([
+            'name' => 'Petugas Harga',
+            'username' => 'petugas-harga',
+            'password' => 'password',
+            'role' => 'petugas',
+            'is_active' => true,
+        ]);
+        $obat = Obat::create([
+            'kode' => 'OBT-002',
+            'nama' => 'Cetirizine',
+            'satuan' => 'Tablet',
+        ]);
+
+        $this->actingAs($petugas)
+            ->get(route('petugas.obat.index'))
+            ->assertOk()
+            ->assertSee('Harga Jual Obat')
+            ->assertSee('Cetirizine');
+
+        $this->from(route('petugas.obat.index'))
+            ->post(route('petugas.obat.update', $obat), ['harga_jual' => 2500])
+            ->assertRedirect(route('petugas.obat.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('obats', [
+            'id' => $obat->id,
+            'harga_jual' => 2500,
+        ]);
+    }
+
+    public function test_petugas_can_sync_missing_obat_price_from_pusat_farmasi(): void
+    {
+        $petugas = User::create([
+            'name' => 'Petugas Sinkronisasi',
+            'username' => 'petugas-sync',
+            'password' => 'password',
+            'role' => 'petugas',
+            'is_active' => true,
+        ]);
+        $obat = Obat::create([
+            'kode' => 'OBT-003',
+            'nama' => 'Loratadine',
+            'satuan' => 'Tablet',
+        ]);
+
+        Http::fake([
+            '*/klinik/obat-acuan' => Http::response([
+                'data' => [
+                    ['kode' => 'OBT-003', 'harga' => 3500],
+                ],
+            ]),
+        ]);
+
+        $this->actingAs($petugas)
+            ->from(route('petugas.obat.index'))
+            ->post(route('petugas.obat.sync'))
+            ->assertRedirect(route('petugas.obat.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('obats', [
+            'id' => $obat->id,
+            'harga_jual' => 3500,
+        ]);
     }
 
     protected function setUp(): void

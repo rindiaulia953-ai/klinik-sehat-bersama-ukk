@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'pusat_farmasi' => [
+        'url' => env('PUSAT_FARMASI_URL') ?: 'https://ukksmkn1katapang.nextit.co.id',
+        'key' => env('PUSAT_FARMASI_KEY'),
+    ],
+
 ];

@@ -80,13 +80,13 @@
     <a href="{{ route('petugas.dashboard') }}" class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">Pasien</a>
     <a href="{{ route('petugas.antrian.index') }}" class="menu-item {{ request()->routeIs('petugas.antrian.index') ? 'active' : '' }}">Antrian</a>
     <a href="{{ route('petugas.stok-masuk.index') }}" class="menu-item {{ request()->routeIs('petugas.stok-masuk.index') ? 'active' : '' }}">Stok Masuk</a>
-    <a href="#" class="menu-item">Harga Jual Obat</a>
-                @elseif(Auth::user()->role === 'dokter')
-                    <div class="menu-title">MENU DOKTER</div>
-                    <a href="#" class="menu-item">Antrian Poli</a>
-                    <a href="#" class="menu-item">Riwayat Pasien</a>
-                    <a href="#" class="menu-item">Laporan</a>
-                @endif
+    <a href="{{ route('petugas.obat.index') }}" class="menu-item {{ request()->routeIs('petugas.obat.*') ? 'active' : '' }}">Harga Jual Obat</a>
+                @elseif(Auth::check() && Auth::user()->role === 'dokter')
+    <div class="menu-title">MENU DOKTER</div>
+    <a href="{{ route('dokter.dashboard') }}" class="menu-item {{ request()->routeIs('dokter.dashboard') ? 'active' : '' }}">Antrian Poli</a>
+    <a href="{{ route('dokter.riwayat.index') }}" class="menu-item {{ request()->routeIs('dokter.riwayat.*') ? 'active' : '' }}">Riwayat Pasien</a>
+    <a href="#" class="menu-item">Laporan</a>
+@endif
             </div>
             <div class="sidebar-bottom">
     <a href="{{ route('password.edit') }}" class="menu-item {{ request()->routeIs('password.edit') ? 'active' : '' }}">Ganti Password</a>

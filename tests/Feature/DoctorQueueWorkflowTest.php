@@ -18,6 +18,11 @@ class DoctorQueueWorkflowTest extends TestCase
     public function test_doctor_completes_examination_and_patient_can_check_queue_status(): void
     {
         [$doctor, $patientUser, $antrian] = $this->createQueue();
+        $this->actingAs($doctor)
+            ->get(route('dokter.dashboard'))
+            ->assertOk()
+            ->assertSee(today()->format('d/m/Y'));
+
         $obat = Obat::create([
             'kode' => 'OBT-001',
             'nama' => 'Paracetamol',
@@ -121,6 +126,21 @@ class DoctorQueueWorkflowTest extends TestCase
         $this->get(route('petugas.penyerahan.struk', $antrian))
             ->assertOk()
             ->assertSee('Paracetamol');
+
+        $this->actingAs($doctor)
+            ->get(route('dokter.riwayat.index'))
+            ->assertOk()
+            ->assertSee('Pasien Uji');
+
+        $this->get(route('dokter.riwayat.show', $antrian->pasien_id))
+            ->assertOk()
+            ->assertSee('Demam')
+            ->assertSee('Paracetamol');
+
+        $this->get(route('dokter.laporan.index'))
+            ->assertOk()
+            ->assertSee('Laporan Kunjungan per Poli')
+            ->assertSee('1 Pasien');
 
         auth()->forgetGuards();
         $this->withToken($tokenResponse->json('token'))

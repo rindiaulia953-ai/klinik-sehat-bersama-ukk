@@ -3,7 +3,10 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Dokter\DashboardController as DokterDashboardController;
+use App\Http\Controllers\Dokter\LaporanController;
+use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Petugas\AntrianController;
+use App\Http\Controllers\Petugas\ObatController;
 use App\Http\Controllers\Petugas\PasienController;
 use App\Http\Controllers\Petugas\PenyerahanObatController;
 use App\Http\Controllers\Petugas\StokMasukController;
@@ -72,6 +75,10 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
     Route::get('/penyerahan/{antrian}', [PenyerahanObatController::class, 'show'])->name('penyerahan.show');
     Route::post('/penyerahan/{antrian}', [PenyerahanObatController::class, 'store'])->name('penyerahan.store');
     Route::get('/struk/{antrian}', [PenyerahanObatController::class, 'struk'])->name('penyerahan.struk');
+    // Manajemen Harga Obat
+    Route::get('/harga-obat', [ObatController::class, 'index'])->name('obat.index');
+    Route::post('/harga-obat/sync', [ObatController::class, 'sync'])->name('obat.sync');
+    Route::post('/harga-obat/{obat}', [ObatController::class, 'update'])->name('obat.update');
 
 });
 
@@ -80,6 +87,12 @@ Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->name('dokter.')->g
     Route::post('/antrian/{antrian}/mulai-periksa', [DokterDashboardController::class, 'mulaiPeriksa'])->name('antrian.mulai-periksa');
     Route::get('/antrian/{antrian}/pemeriksaan', [DokterDashboardController::class, 'pemeriksaan'])->name('pemeriksaan.show');
     Route::post('/antrian/{antrian}/pemeriksaan', [DokterDashboardController::class, 'simpanPemeriksaan'])->name('pemeriksaan.store');
+
+    // Rute Riwayat Pasien
+    Route::get('/riwayat', [RiwayatPasienController::class, 'index'])->name('riwayat.index');
+    Route::get('/riwayat/{pasien}', [RiwayatPasienController::class, 'show'])->name('riwayat.show');
+
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
 });
 
 Route::middleware('auth')->group(function () {

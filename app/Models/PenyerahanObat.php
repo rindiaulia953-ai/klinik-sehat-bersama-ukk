@@ -17,4 +17,8 @@ class PenyerahanObat extends Model
     {
         return $this->hasMany(BeliDiLuar::class, 'penyerahan_id');
     }
+    public function antrian()
+{
+    return $this->belongsTo(Antrian::class);
+}
 }
