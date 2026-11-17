@@ -17,7 +17,6 @@ class PenyerahanObatController extends Controller
 {
     public function index()
     {
-        // Ambil antrian yang statusnya 'menunggu_obat'
         $antrians = Antrian::with(['pasien', 'poli'])
             ->where('status', 'menunggu_obat')
             ->orderBy('updated_at', 'asc')
@@ -28,7 +27,6 @@ class PenyerahanObatController extends Controller
 
     public function show(Antrian $antrian)
     {
-        // Pastikan statusnya benar
         if ($antrian->status !== 'menunggu_obat') {
             return redirect()->route('petugas.penyerahan.index')->with('error', 'Status antrian tidak valid.');
         }
@@ -41,19 +39,32 @@ class PenyerahanObatController extends Controller
             foreach ($resep->details as $detail) {
                 $obat = $detail->obat;
                 
-                // Hitung total stok dari batch yang BELUM kedaluwarsa
-                $totalStok = StokBatch::where('obat_id', $obat->id)
+                // Ambil batch yang valid (belum expired, stok > 0), urutkan FEFO
+                $batches = StokBatch::where('obat_id', $obat->id)
                     ->where('tanggal_kedaluwarsa', '>=', Carbon::today())
-                    ->sum('jumlah');
+                    ->where('jumlah', '>', 0)
+                    ->orderBy('tanggal_kedaluwarsa', 'asc')
+                    ->get();
 
+                $totalStok = $batches->sum('jumlah');
                 $hargaTerisi = !is_null($obat->harga_jual);
 
-                // Tentukan status penyerahan
                 $statusPenyerahan = 'Akan diserahkan';
+                $fefoDistribution = []; // Untuk menyimpan default alokasi FEFO
+
                 if ($totalStok < $detail->jumlah) {
                     $statusPenyerahan = 'Beli di luar: stok kurang';
                 } elseif (!$hargaTerisi) {
                     $statusPenyerahan = 'Beli di luar: harga belum terisi';
+                } else {
+                    // Hitung default alokasi FEFO
+                    $sisa = $detail->jumlah;
+                    foreach ($batches as $b) {
+                        if ($sisa <= 0) break;
+                        $ambil = min($sisa, $b->jumlah);
+                        $fefoDistribution[$b->id] = $ambil;
+                        $sisa -= $ambil;
+                    }
                 }
 
                 $dataObat[] = (object) [
@@ -64,6 +75,8 @@ class PenyerahanObatController extends Controller
                     'total_stok' => $totalStok,
                     'harga_jual' => $obat->harga_jual,
                     'status' => $statusPenyerahan,
+                    'batches' => $batches,
+                    'fefoDistribution' => $fefoDistribution,
                 ];
             }
         }
@@ -77,77 +90,101 @@ class PenyerahanObatController extends Controller
             return back()->with('error', 'Antrian ini sudah diproses.');
         }
 
+        $validated = $request->validate([
+            'batches' => ['sometimes', 'array'],
+            'batches.*' => ['array'],
+            'batches.*.*' => ['integer', 'min:0'],
+        ]);
+        $manualBatches = $validated['batches'] ?? [];
+
         DB::beginTransaction();
         try {
-            // 1. Buat Header Penyerahan
+            $antrian = Antrian::whereKey($antrian->id)->lockForUpdate()->firstOrFail();
+            if ($antrian->status !== 'menunggu_obat') {
+                throw new \RuntimeException('Antrian ini sudah diproses.');
+            }
+
             $penyerahan = PenyerahanObat::create([
                 'antrian_id' => $antrian->id,
                 'petugas_id' => auth()->id(),
             ]);
 
+            $antrian->load('resep.details.obat');
             $resep = $antrian->resep;
 
-            // 2. Jika ada resep, proses FEFO
             if ($resep) {
                 foreach ($resep->details as $detail) {
                     $obat = $detail->obat;
                     $jumlahDiminta = $detail->jumlah;
 
-                    // Cek Stok (Batch belum kedaluwarsa)
-                    $batches = StokBatch::where('obat_id', $obat->id)
+                    // Cek Stok Total
+                    $totalStok = StokBatch::where('obat_id', $obat->id)
                         ->where('tanggal_kedaluwarsa', '>=', Carbon::today())
-                        ->where('jumlah', '>', 0)
-                        ->orderBy('tanggal_kedaluwarsa', 'asc') // FEFO
-                        ->lockForUpdate() // Hindari race condition
-                        ->get();
-
-                    $totalStok = $batches->sum('jumlah');
+                        ->sum('jumlah');
                     $hargaTerisi = !is_null($obat->harga_jual);
 
-                    // ATURAN: Jika stok kurang ATAU harga kosong -> Beli di Luar
+                    // ATURAN: Beli di Luar
                     if ($totalStok < $jumlahDiminta || !$hargaTerisi) {
                         BeliDiLuar::create([
                             'penyerahan_id' => $penyerahan->id,
                             'obat_id' => $obat->id,
                             'jumlah' => $jumlahDiminta,
                         ]);
-                        continue; // Lanjut ke obat berikutnya
+                        continue;
                     }
 
-                    // ATURAN: Stok cukup -> Lakukan FEFO
-                    $sisaDiminta = $jumlahDiminta;
-                    foreach ($batches as $batch) {
-                        if ($sisaDiminta <= 0) break;
+                    // ATURAN: Proses Batch Manual
+                    $selectedBatches = $manualBatches[$detail->id] ?? [];
+                    $totalSelected = array_sum($selectedBatches);
 
-                        $diambil = min($sisaDiminta, $batch->jumlah);
+                    // Validasi: Total yang diambil manual harus sama dengan jumlah resep
+                    if ($totalSelected !== $jumlahDiminta) {
+                        throw new \RuntimeException("Total batch yang dipilih untuk {$obat->nama} ({$totalSelected}) tidak sesuai dengan jumlah resep ({$jumlahDiminta}).");
+                    }
+
+                    foreach ($selectedBatches as $batchId => $qty) {
+                        $qty = (int) $qty;
+                        if ($qty === 0) {
+                            continue;
+                        }
+
+                        $batch = StokBatch::whereKey($batchId)
+                            ->where('obat_id', $obat->id)
+                            ->whereDate('tanggal_kedaluwarsa', '>=', Carbon::today())
+                            ->lockForUpdate()
+                            ->first();
                         
-                        // Kurangi stok batch
-                        $batch->decrement('jumlah', $diambil);
+                        if (!$batch) {
+                            throw new \RuntimeException('Batch yang dipilih tidak valid atau sudah kedaluwarsa. Muat ulang halaman dan pilih batch yang tersedia.');
+                        }
+
+                        if ($batch->jumlah < $qty) {
+                            throw new \RuntimeException("Stok batch {$batch->nomor_batch} tidak mencukupi. Muat ulang halaman dan pilih ulang batch.");
+                        }
+
+                        // Kurangi stok
+                        $batch->decrement('jumlah', $qty);
                         
-                        // Catat detail penyerahan (snapshot harga)
+                        // Catat detail penyerahan
                         PenyerahanDetail::create([
                             'penyerahan_id' => $penyerahan->id,
                             'obat_id' => $obat->id,
                             'stok_batch_id' => $batch->id,
-                            'jumlah' => $diambil,
+                            'jumlah' => $qty,
                             'harga_satuan' => $obat->harga_jual,
                         ]);
-
-                        $sisaDiminta -= $diambil;
                     }
                 }
             }
 
-            // 3. Ubah status antrian menjadi Selesai
             $antrian->update(['status' => 'selesai']);
 
             DB::commit();
-
             return redirect()->route('petugas.penyerahan.struk', $antrian->id)->with('success', 'Obat berhasil diserahkan.');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return back()->with('error', 'Gagal menyerahkan obat: ' . $e->getMessage())->withInput();
         }
     }
 
@@ -156,7 +193,6 @@ class PenyerahanObatController extends Controller
         $antrian->load(['pasien', 'poli', 'penyerahan.penyerahanDetails.obat', 'penyerahan.beliDiLuars.obat']);
         $penyerahan = $antrian->penyerahan;
 
-        // Hitung Total
         $totalObat = 0;
         if ($penyerahan) {
             $totalObat = $penyerahan->penyerahanDetails->sum(function ($d) {

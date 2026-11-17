@@ -6,6 +6,7 @@ use App\Models\Antrian;
 use App\Models\Obat;
 use App\Models\Pasien;
 use App\Models\Poli;
+use App\Models\ResepDetail;
 use App\Models\StokBatch;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
@@ -29,10 +30,16 @@ class DoctorQueueWorkflowTest extends TestCase
             'satuan' => 'Tablet',
             'harga_jual' => 1000,
         ]);
-        StokBatch::create([
+        $fefoBatch = StokBatch::create([
             'obat_id' => $obat->id,
             'nomor_batch' => 'BATCH-001',
-            'tanggal_kedaluwarsa' => today()->addMonth(),
+            'tanggal_kedaluwarsa' => today()->addDays(10),
+            'jumlah' => 4,
+        ]);
+        $selectedBatch = StokBatch::create([
+            'obat_id' => $obat->id,
+            'nomor_batch' => 'BATCH-002',
+            'tanggal_kedaluwarsa' => today()->addDays(60),
             'jumlah' => 5,
         ]);
 
@@ -68,6 +75,7 @@ class DoctorQueueWorkflowTest extends TestCase
             'id' => $antrian->id,
             'status' => 'menunggu_obat',
         ]);
+        $resepDetail = ResepDetail::where('obat_id', $obat->id)->firstOrFail();
 
         $petugas = User::create([
             'name' => 'Petugas Uji',
@@ -105,8 +113,43 @@ class DoctorQueueWorkflowTest extends TestCase
             ->assertJsonPath('antrian_aktif.selesai', false)
             ->assertJsonPath('bisa_mendaftar_antrian_baru', false);
 
+        $otherObat = Obat::create([
+            'kode' => 'OBT-002',
+            'nama' => 'Cetirizine',
+            'satuan' => 'Tablet',
+            'harga_jual' => 800,
+        ]);
+        $otherObatBatch = StokBatch::create([
+            'obat_id' => $otherObat->id,
+            'nomor_batch' => 'BATCH-OTHER',
+            'tanggal_kedaluwarsa' => today()->addMonth(),
+            'jumlah' => 5,
+        ]);
+
         $this->actingAs($petugas)
-            ->post(route('petugas.penyerahan.store', $antrian))
+            ->from(route('petugas.penyerahan.show', $antrian))
+            ->post(route('petugas.penyerahan.store', $antrian), [
+                'batches' => [
+                    $resepDetail->id => [$otherObatBatch->id => 3],
+                ],
+            ])
+            ->assertRedirect(route('petugas.penyerahan.show', $antrian))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('stok_batches', [
+            'id' => $otherObatBatch->id,
+            'jumlah' => 5,
+        ]);
+        $this->assertDatabaseMissing('penyerahan_obats', [
+            'antrian_id' => $antrian->id,
+        ]);
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.penyerahan.store', $antrian), [
+                'batches' => [
+                    $resepDetail->id => [$selectedBatch->id => 3],
+                ],
+            ])
             ->assertRedirect(route('petugas.penyerahan.struk', $antrian));
 
         $this->assertDatabaseHas('antrians', [
@@ -114,11 +157,16 @@ class DoctorQueueWorkflowTest extends TestCase
             'status' => 'selesai',
         ]);
         $this->assertDatabaseHas('stok_batches', [
-            'id' => 1,
+            'id' => $selectedBatch->id,
             'jumlah' => 2,
+        ]);
+        $this->assertDatabaseHas('stok_batches', [
+            'id' => $fefoBatch->id,
+            'jumlah' => 4,
         ]);
         $this->assertDatabaseHas('penyerahan_details', [
             'obat_id' => $obat->id,
+            'stok_batch_id' => $selectedBatch->id,
             'jumlah' => 3,
             'harga_satuan' => 1000,
         ]);
