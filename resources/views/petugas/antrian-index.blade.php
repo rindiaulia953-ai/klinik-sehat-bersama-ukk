@@ -65,7 +65,7 @@
                             <button type="submit" class="btn">Batal</button>
                         </form>
                     @elseif($a->status === 'menunggu_obat')
-                        <button class="btn btn-dark">Serahkan Obat</button>
+                        <a href="{{ route('petugas.penyerahan.show', $a->id) }}" class="btn btn-dark">Serahkan Obat</a>
                     @endif
                 </div>
             </td>
@@ -99,14 +99,14 @@
             <div style="margin-bottom: 15px;">
                 <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Pasien (nama atau NIK)</label>
                 <select name="pasien_id" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
-    <option value="">-- Pilih Pasien --</option>
-    @foreach($pasiens as $p)
-        <!-- Ubah bagian selected ini -->
-        <option value="{{ $p->id }}" {{ old('pasien_id', $selectedPasienId) == $p->id ? 'selected' : '' }}>
-            {{ $p->nama }} ({{ $p->no_rm }})
-        </option>
-    @endforeach
-</select>
+                    <option value="">-- Pilih Pasien --</option>
+                    @foreach($pasiens as $p)
+                        <option value="{{ $p->id }}" {{ old('pasien_id', $selectedPasienId) == $p->id ? 'selected' : '' }}>
+                            {{ $p->nama }} ({{ $p->no_rm }})
+                        </option>
+                    @endforeach
+                </select>
+                @error('pasien_id') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
             </div>
 
             <div style="display: flex; gap: 15px; margin-bottom: 15px;">
@@ -118,6 +118,7 @@
                             <option value="{{ $poli->id }}" data-kode="{{ $poli->kode }}" {{ old('poli_id') == $poli->id ? 'selected' : '' }}>{{ $poli->nama }}</option>
                         @endforeach
                     </select>
+                    @error('poli_id') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
                 </div>
                 <div style="flex: 1;">
                     <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Jenis Pasien</label>
@@ -125,6 +126,7 @@
                         <option value="umum" {{ old('jenis_pasien') == 'umum' ? 'selected' : '' }}>Umum</option>
                         <option value="bpjs" {{ old('jenis_pasien') == 'bpjs' ? 'selected' : '' }}>BPJS</option>
                     </select>
+                    @error('jenis_pasien') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
                 </div>
             </div>
 

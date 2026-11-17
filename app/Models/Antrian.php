@@ -15,7 +15,8 @@ class Antrian extends Model
         'biaya_konsultasi'=>'decimal:2',
     ];
 
-    public const STATUS_AKRIF = ['menunggu','diperiksa','menunggu_obat'];
+    public const STATUS_AKTIF = ['menunggu', 'diperiksa', 'menunggu_obat'];
+    public const STATUS_AKRIF = self::STATUS_AKTIF;
 
     public function pasien() {return $this->belongsTo(Pasien::class);}
     public function poli() {return $this->belongsTo(Poli::class);}

@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Dokter\DashboardController as DokterDashboardController;
 use App\Http\Controllers\Petugas\AntrianController;
 use App\Http\Controllers\Petugas\PasienController;
+use App\Http\Controllers\Petugas\PenyerahanObatController;
+use App\Http\Controllers\Petugas\StokMasukController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\PasswordController;
 
@@ -60,10 +63,23 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
     Route::post('/antrian', [AntrianController::class, 'store'])->name('antrian.store');
     Route::post('/antrian/{antrian}/batal', [AntrianController::class, 'batal'])->name('antrian.batal');
 
+    //stok masuk obat
+    Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
+    Route::post('/stok-masuk', [StokMasukController::class, 'store'])->name('stok-masuk.store');
+
+    // Manajemen Penyerahan Obat
+    Route::get('/penyerahan', [PenyerahanObatController::class, 'index'])->name('penyerahan.index');
+    Route::get('/penyerahan/{antrian}', [PenyerahanObatController::class, 'show'])->name('penyerahan.show');
+    Route::post('/penyerahan/{antrian}', [PenyerahanObatController::class, 'store'])->name('penyerahan.store');
+    Route::get('/struk/{antrian}', [PenyerahanObatController::class, 'struk'])->name('penyerahan.struk');
+
 });
 
 Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->name('dokter.')->group(function () {
-    Route::view('/dashboard', 'dokter.dashboard')->name('dashboard');
+    Route::get('/dashboard', [DokterDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/antrian/{antrian}/mulai-periksa', [DokterDashboardController::class, 'mulaiPeriksa'])->name('antrian.mulai-periksa');
+    Route::get('/antrian/{antrian}/pemeriksaan', [DokterDashboardController::class, 'pemeriksaan'])->name('pemeriksaan.show');
+    Route::post('/antrian/{antrian}/pemeriksaan', [DokterDashboardController::class, 'simpanPemeriksaan'])->name('pemeriksaan.store');
 });
 
 Route::middleware('auth')->group(function () {

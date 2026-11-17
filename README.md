@@ -21,6 +21,16 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Patient App Queue API
+
+The patient APK can use the versioned API to sign in and check whether today's queue is still active:
+
+- `POST /api/v1/login` with `username` and `password` returns a Sanctum bearer token.
+- `GET /api/v1/pasien/antrian` with the bearer token from login in the `Authorization` header returns the patient's queue status, including `antrian_aktif`, `antrian_terakhir_selesai`, and `bisa_mendaftar_antrian_baru`.
+- `POST /api/v1/logout` with the bearer token revokes the current token.
+
+Antrian berstatus `menunggu`, `diperiksa`, atau `menunggu_obat` masih aktif. Status `selesai` menandakan proses sudah selesai; status `batal` tidak aktif tetapi bukan pemeriksaan yang selesai.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.

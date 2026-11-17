@@ -59,8 +59,12 @@
         </div>
         <div class="header-right">
             <!-- Menampilkan nama user yang sedang login -->
-            <span>{{ Auth::user()->name ?? 'Guest' }}</span>
-            <form method="POST" action="{{ route('logout') }}" style="display: inline;">
+            @if(Auth::user()->role === 'dokter')
+                <span>{{ str_starts_with(strtolower(Auth::user()->name), 'dr.') ? Auth::user()->name : 'dr. ' . Auth::user()->name }} ({{ Auth::user()->poli?->nama }})</span>
+            @else
+                <span>{{ Auth::user()->name ?? 'Guest' }}</span>
+            @endif
+            <form method="POST" action="{{ route('logout', [], false) }}" style="display: inline;">
                 @csrf
                 <button type="submit" class="btn">Logout</button>
             </form>
@@ -80,13 +84,15 @@
                     <div class="menu-title">MENU PETUGAS</div>
                     <a href="{{ route('petugas.dashboard') }}" class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">Pasien</a>
                     <a href="{{ route('petugas.antrian.index') }}" class="menu-item {{ request()->routeIs('petugas.antrian.*') ? 'active' : '' }}">Antrian</a>
-                    <a href="#" class="menu-item">Stok Masuk</a>
+                    <a href="{{ route('petugas.stok-masuk.index') }}" class="menu-item {{ request()->routeIs('petugas.stok-masuk.*') ? 'active' : '' }}">Stok Masuk</a>
                     <a href="#" class="menu-item">Harga Jual Obat</a>
                 @elseif(Auth::check() && Auth::user()->role === 'dokter')
                     <div class="menu-title">MENU DOKTER</div>
                     <a href="{{ route('dokter.dashboard') }}" class="menu-item {{ request()->routeIs('dokter.dashboard') ? 'active' : '' }}">Antrian Poli</a>
                     <a href="#" class="menu-item">Riwayat Pasien</a>
-                    <a href="#" class="menu-item">Laporan</a>
+                    <a href="#" class="menu-item">Laporan Kunjungan</a>
+                    <a href="#" class="menu-item">Laporan Stok</a>
+                    <a href="#" class="menu-item">Laporan Pendapatan</a>
                 @endif
             </div>
             <div class="sidebar-bottom">

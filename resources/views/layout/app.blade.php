@@ -59,7 +59,7 @@
         </div>
         <div class="header-right">
             <span>{{ Auth::user()->name }}</span>
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout', [], false) }}">
                 @csrf
                 <button type="submit" class="btn">Logout</button>
             </form>
@@ -78,12 +78,8 @@
     <div class="menu-title">MENU PETUGAS</div>
     
     <a href="{{ route('petugas.dashboard') }}" class="menu-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">Pasien</a>
-    
-    <!-- UBAH BAGIAN INI -->
     <a href="{{ route('petugas.antrian.index') }}" class="menu-item {{ request()->routeIs('petugas.antrian.index') ? 'active' : '' }}">Antrian</a>
-    
-    <!-- Menu di bawahnya biarkan dulu -->
-    <a href="#" class="menu-item">Stok Masuk</a>
+    <a href="{{ route('petugas.stok-masuk.index') }}" class="menu-item {{ request()->routeIs('petugas.stok-masuk.index') ? 'active' : '' }}">Stok Masuk</a>
     <a href="#" class="menu-item">Harga Jual Obat</a>
                 @elseif(Auth::user()->role === 'dokter')
                     <div class="menu-title">MENU DOKTER</div>

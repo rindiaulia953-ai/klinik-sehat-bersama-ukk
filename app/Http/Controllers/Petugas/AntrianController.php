@@ -49,13 +49,15 @@ class AntrianController extends Controller
         // ATURAN: Satu pasien hanya boleh punya 1 antrian aktif per hari
         $antrianAktif = Antrian::where('pasien_id', $request->pasien_id)
             ->where('tanggal', $tanggal)
-            ->whereIn('status', ['menunggu', 'diperiksa', 'menunggu_obat'])
+            ->whereIn('status', Antrian::STATUS_AKTIF)
             ->first();
 
         if ($antrianAktif) {
             $poliAktif = $antrianAktif->poli->nama;
+            $statusAktif = ucwords(str_replace('_', ' ', $antrianAktif->status));
+
             return back()->withErrors([
-                'error_antrian' => "Pasien masih memiliki antrian aktif hari ini ({$antrianAktif->nomor_antrian}, {$poliAktif})."
+                'error_antrian' => "Pasien masih memiliki antrian aktif hari ini ({$antrianAktif->nomor_antrian}, {$poliAktif}) dengan status {$statusAktif}."
             ])->withInput();
         }
 
