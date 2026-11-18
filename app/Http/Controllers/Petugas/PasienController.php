@@ -104,10 +104,12 @@ class PasienController extends Controller
 
         $passwordSementara = 'pasien12345';
         
-        $pasien->user->update([
+        $user = $pasien->user;
+        $user->update([
             'password' => Hash::make($passwordSementara),
             'must_change_password' => true,
         ]);
+        $user->tokens()->delete();
 
         return back()->with('success', "Password akun pasien berhasil direset menjadi: {$passwordSementara}");
     }
