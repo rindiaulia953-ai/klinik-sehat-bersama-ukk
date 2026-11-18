@@ -64,7 +64,9 @@
                     @if(str_contains($d->status, 'Beli di luar'))
                         <span class="badge" style="color: red; border-color: red;">{{ $d->status }}</span>
                     @else
-                        <span class="badge" style="color: green; border-color: green;">Akan diserahkan</span>
+                        <span class="badge" style="color: green; border-color: green;">
+                            Akan diambil: {{ implode(', ', $d->alokasi) }}
+                        </span>
                     @endif
                 </div>
             </div>
@@ -73,7 +75,7 @@
             @if(!str_contains($d->status, 'Beli di luar'))
             <div style="padding: 12px;">
                 <p style="font-size: 12px; margin-bottom: 8px; color: #666;">
-                    Pilih batch yang akan diambil (otomatis FEFO, bisa diubah manual):
+                    Informasi batch yang tersedia. Sistem akan memilih batch berdasarkan FEFO saat penyerahan.
                 </p>
                 <table style="font-size: 12px; width: 100%; border-collapse: collapse;">
                     <thead>
@@ -81,7 +83,6 @@
                             <th style="padding: 6px; border: 1px solid #ddd; background: #fafafa;">No. Batch</th>
                             <th style="padding: 6px; border: 1px solid #ddd; background: #fafafa;">Tgl Expired</th>
                             <th style="padding: 6px; border: 1px solid #ddd; background: #fafafa;">Sisa Stok</th>
-                            <th style="padding: 6px; border: 1px solid #ddd; background: #fafafa; width: 100px;">Jumlah Ambil</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -90,13 +91,6 @@
                             <td style="padding: 6px; border: 1px solid #ddd;">{{ $b->nomor_batch }}</td>
                             <td style="padding: 6px; border: 1px solid #ddd;">{{ \Carbon\Carbon::parse($b->tanggal_kedaluwarsa)->format('d/m/Y') }}</td>
                             <td style="padding: 6px; border: 1px solid #ddd;">{{ $b->jumlah }}</td>
-                            <td style="padding: 6px; border: 1px solid #ddd;">
-                                <input type="number"
-                                       name="batches[{{ $d->detail_id }}][{{ $b->id }}]"
-                                       value="{{ old('batches.' . $d->detail_id . '.' . $b->id, $d->fefoDistribution[$b->id] ?? 0) }}"
-                                       min="0" max="{{ $b->jumlah }}"
-                                       style="width: 80px; padding: 4px; border: 1px solid #ccc; border-radius: 4px;">
-                            </td>
                         </tr>
                         @endforeach
                     </tbody>
