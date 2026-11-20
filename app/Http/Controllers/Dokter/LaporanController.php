@@ -44,7 +44,23 @@ class LaporanController extends Controller
 
         $totalPendapatan = $totalKonsultasi + $totalObat;
 
-        // 3. Laporan Stok Obat (Stok saat ini dari batch yang belum kedaluwarsa)
+        // 3. Obat paling banyak diserahkan selama periode laporan
+        $obatTerbanyak = PenyerahanDetail::select(
+            'obat_id',
+            DB::raw('SUM(penyerahan_details.jumlah) as total_keluar')
+        )
+            ->whereHas('penyerahan.antrian', function ($query) use ($startDate, $endDate) {
+                $query->where('status', 'selesai')
+                    ->whereDate('tanggal', '>=', $startDate)
+                    ->whereDate('tanggal', '<=', $endDate);
+            })
+            ->with('obat')
+            ->groupBy('obat_id')
+            ->orderByDesc('total_keluar')
+            ->orderBy('obat_id')
+            ->get();
+
+        // 4. Laporan Stok Obat (Stok saat ini dari batch yang belum kedaluwarsa)
         $stokObat = Obat::withSum(['stokBatches as total_stok' => function ($query) {
             $query->where('tanggal_kedaluwarsa', '>=', Carbon::today());
         }], 'jumlah')->orderBy('nama')->get();
@@ -56,6 +72,7 @@ class LaporanController extends Controller
             'totalKonsultasi', 
             'totalObat', 
             'totalPendapatan',
+            'obatTerbanyak',
             'stokObat'
         ));
     }

@@ -96,6 +96,35 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Laporan Obat Keluar -->
+        <h2 style="font-size: 16px; margin: 24px 0 15px;">Obat Paling Banyak Keluar per Periode</h2>
+        <div style="max-height: 400px; overflow-y: auto;">
+            <table>
+                <thead style="position: sticky; top: 0; background: #f5f5f5;">
+                    <tr>
+                        <th>Peringkat</th>
+                        <th>Nama Obat</th>
+                        <th>Satuan</th>
+                        <th>Jumlah Keluar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($obatTerbanyak as $index => $item)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $item->obat->nama }}</td>
+                        <td>{{ $item->obat->satuan }}</td>
+                        <td>{{ $item->total_keluar }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4" style="text-align: center;">Tidak ada obat yang diserahkan pada periode ini.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
 </div>
