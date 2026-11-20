@@ -22,6 +22,17 @@ class AntrianController extends Controller
 
         $antrians = Antrian::with(['pasien', 'poli'])
             ->where('tanggal', $tanggal)
+            ->where('status', '!=', 'menunggu_obat')
+            ->when($filterPoli, function ($query, $filterPoli) {
+                return $query->where('poli_id', $filterPoli);
+            })
+            ->orderBy('poli_id')
+            ->orderBy('nomor_antrian')
+            ->get();
+
+        $antrianObat = Antrian::with(['pasien', 'poli'])
+            ->where('tanggal', $tanggal)
+            ->where('status', 'menunggu_obat')
             ->when($filterPoli, function ($query, $filterPoli) {
                 return $query->where('poli_id', $filterPoli);
             })
@@ -33,7 +44,7 @@ class AntrianController extends Controller
         $pasiens = Pasien::orderBy('nama')->get(); 
 
         // Kirim $selectedPasienId ke view
-        return view('petugas.antrian-index', compact('antrians', 'polis', 'pasiens', 'filterPoli', 'tanggal', 'selectedPasienId'));
+        return view('petugas.antrian-index', compact('antrians', 'antrianObat', 'polis', 'pasiens', 'filterPoli', 'tanggal', 'selectedPasienId'));
     }
 
     public function store(Request $request)
