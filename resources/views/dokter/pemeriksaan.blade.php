@@ -6,7 +6,7 @@
 </div>
 
 @if($errors->any())
-    <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-error">
         Periksa kembali diagnosis dan data obat yang dimasukkan.
     </div>
 @endif
@@ -20,7 +20,7 @@
     <div><span>Status</span><strong>{{ ucwords(str_replace('_', ' ', $antrian->status)) }}</strong></div>
 </section>
 
-<form action="{{ route('dokter.pemeriksaan.store', $antrian) }}" method="POST" id="exam-form">
+<form action="{{ route('dokter.pemeriksaan.store', $antrian) }}" method="POST" id="exam-form" class="card">
     @csrf
     <div class="exam-field">
         <label for="diagnosis">Diagnosis</label>
@@ -32,7 +32,7 @@
 
     <div class="prescription-heading">
         <h2>Resep</h2>
-        <button type="button" class="btn" id="add-medicine">+ Tambah Obat</button>
+        <button type="button" class="btn btn-secondary" id="add-medicine">+ Tambah Obat</button>
     </div>
 
     <div class="medicine-labels">
@@ -60,7 +60,7 @@
                 </select>
                 <input type="number" name="obat[{{ $index }}][jumlah]" value="{{ $medicine['jumlah'] ?? 1 }}" min="1" aria-label="Jumlah">
                 <span class="medicine-unit">{{ $obats->firstWhere('id', $medicine['obat_id'] ?? null)?->satuan ?? '' }}</span>
-                <button type="button" class="btn remove-medicine">Hapus</button>
+                <button type="button" class="btn btn-danger btn-small remove-medicine">Hapus</button>
             </div>
         @endforeach
     </div>
@@ -68,9 +68,9 @@
     <p class="stock-note">Dokter tetap dapat meresepkan obat yang stoknya kurang; stok diperiksa saat penyerahan.</p>
 
     <div class="exam-actions">
-        <button type="submit" class="btn btn-dark">Simpan &amp; Selesai Periksa</button>
-        <button type="button" class="btn">Riwayat Pasien</button>
-        <a href="{{ route('dokter.dashboard') }}" class="btn">Kembali ke Antrian</a>
+        <button type="submit" class="btn btn-primary">Simpan &amp; Selesai Periksa</button>
+        <button type="button" class="btn btn-secondary">Riwayat Pasien</button>
+        <a href="{{ route('dokter.dashboard') }}" class="btn btn-secondary">Kembali ke Antrian</a>
     </div>
 </form>
 
@@ -84,31 +84,9 @@
         </select>
         <input type="number" value="1" min="1" aria-label="Jumlah">
         <span class="medicine-unit"></span>
-        <button type="button" class="btn remove-medicine">Hapus</button>
+        <button type="button" class="btn btn-danger btn-small remove-medicine">Hapus</button>
     </div>
 </template>
-
-<style>
-    .exam-summary { display: grid; grid-template-columns: repeat(6, minmax(100px, 1fr)); gap: 18px; padding: 20px; margin-bottom: 22px; background: #f1f1f1; border: 1px solid #999; border-radius: 5px; }
-    .exam-summary div { display: flex; flex-direction: column; gap: 7px; }
-    .exam-summary span { color: #666; font-size: 12px; }
-    .exam-summary strong { font-size: 14px; }
-    .exam-field { margin-bottom: 18px; }
-    .exam-field label, .medicine-labels { display: block; margin-bottom: 5px; font-size: 13px; font-weight: bold; }
-    .exam-field textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid #999; border-radius: 4px; resize: vertical; font: inherit; }
-    .field-error { color: #991b1b; }
-    .prescription-heading { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
-    .prescription-heading h2 { font-size: 16px; }
-    .medicine-labels, .medicine-row { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(90px, .45fr) 70px 80px; gap: 12px; align-items: center; }
-    .medicine-labels { margin-bottom: 5px; }
-    .medicine-row { margin-bottom: 12px; }
-    .medicine-row select, .medicine-row input { width: 100%; padding: 10px; border: 1px solid #999; border-radius: 4px; background: #fff; font: inherit; }
-    .medicine-unit, .stock-note { color: #777; font-size: 13px; }
-    .stock-note { margin: 28px 0 20px; }
-    .exam-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    @media (max-width: 900px) { .exam-summary { grid-template-columns: repeat(3, minmax(100px, 1fr)); } }
-    @media (max-width: 600px) { .exam-summary { grid-template-columns: repeat(2, minmax(100px, 1fr)); } .medicine-labels { display: none; } .medicine-row { grid-template-columns: 1fr 90px; } .medicine-unit { display: none; } }
-</style>
 
 <script>
     (function () {

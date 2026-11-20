@@ -6,15 +6,16 @@
 </div>
 
 <form action="{{ route('dokter.riwayat.index') }}" method="GET" class="search-container">
-    <div>
-        <label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Cari Pasien</label>
+    <div class="form-group">
+        <label>Cari Pasien</label>
         <input type="text" name="search" value="{{ $search }}" placeholder="Ketik nama, No RM, atau NIK...">
     </div>
-    <div style="display: flex; align-items: flex-end;">
-        <button type="submit" class="btn">Cari</button>
+    <div class="search-actions">
+        <button type="submit" class="btn btn-primary">Cari</button>
     </div>
 </form>
 
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -33,19 +34,20 @@
             <td>{{ $p->nik }}</td>
             <td>{{ strtoupper($p->jenis_pasien) }}</td>
             <td>
-                <a href="{{ route('dokter.riwayat.show', $p->id) }}" class="btn btn-dark">Lihat Riwayat</a>
+                <a href="{{ route('dokter.riwayat.show', $p->id) }}" class="btn btn-primary">Lihat Riwayat</a>
             </td>
         </tr>
         @empty
         <tr>
-            <td colspan="5" style="text-align: center;">Belum ada data pasien di poli Anda.</td>
+            <td colspan="5" class="empty-state">Belum ada data pasien di poli Anda.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
 
 <!-- Pagination -->
-<div style="margin-top: 20px;">
+<div class="pagination">
     {{ $pasiens->links() }}
 </div>
 @endsection

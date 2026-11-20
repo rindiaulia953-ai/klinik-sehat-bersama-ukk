@@ -6,27 +6,29 @@
 </div>
 
 <!-- Filter Periode -->
-<div style="background: #fafafa; padding: 15px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 24px;">
-    <form action="{{ route('dokter.laporan.index') }}" method="GET" style="display: flex; gap: 15px; align-items: flex-end;">
-        <div>
-            <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Dari Tanggal</label>
-            <input type="date" name="start_date" value="{{ $startDate }}" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+<div class="card report-filter">
+    <form action="{{ route('dokter.laporan.index') }}" method="GET" class="report-filter-form">
+        <div class="form-group">
+            <label>Dari Tanggal</label>
+            <input type="date" name="start_date" value="{{ $startDate }}" required>
         </div>
-        <div>
-            <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Sampai Tanggal</label>
-            <input type="date" name="end_date" value="{{ $endDate }}" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+        <div class="form-group">
+            <label>Sampai Tanggal</label>
+            <input type="date" name="end_date" value="{{ $endDate }}" required>
         </div>
-        <button type="submit" class="btn btn-dark">Terapkan Filter</button>
+        <button type="submit" class="btn btn-primary">Terapkan Filter</button>
     </form>
 </div>
 
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+<div class="report-columns">
     
     <!-- KOLOM KIRI -->
-    <div>
+    <div class="report-column">
         <!-- Laporan Kunjungan -->
-        <h2 style="font-size: 16px; margin-bottom: 15px;">Laporan Kunjungan per Poli</h2>
-        <table style="margin-bottom: 24px;">
+        <section class="report-section">
+        <h2 class="section-heading">Laporan Kunjungan per Poli</h2>
+        <div class="report-table-wrap">
+        <table>
             <thead>
                 <tr>
                     <th>Poli</th>
@@ -37,46 +39,53 @@
                 @forelse($kunjungan as $k)
                 <tr>
                     <td>{{ $k->poli->nama }}</td>
-                    <td>{{ $k->total }} Pasien</td>
+                    <td class="numeric">{{ $k->total }} Pasien</td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="2" style="text-align: center;">Tidak ada kunjungan selesai pada periode ini.</td>
+                    <td colspan="2" class="empty-state">Tidak ada kunjungan selesai pada periode ini.</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
+        </div>
+        </section>
 
         <!-- Laporan Pendapatan -->
-        <h2 style="font-size: 16px; margin-bottom: 15px;">Laporan Pendapatan</h2>
+        <section class="report-section">
+        <h2 class="section-heading">Laporan Pendapatan</h2>
+        <div class="report-table-wrap">
         <table>
             <tbody>
                 <tr>
-                    <td style="background: #fafafa; font-weight: bold; width: 60%;">Total Biaya Konsultasi</td>
-                    <td>Rp {{ number_format($totalKonsultasi, 0, ',', '.') }}</td>
+                    <td class="report-total-label">Total Biaya Konsultasi</td>
+                    <td class="money">Rp {{ number_format($totalKonsultasi, 0, ',', '.') }}</td>
                 </tr>
                 <tr>
-                    <td style="background: #fafafa; font-weight: bold;">Total Biaya Obat (Diserahkan)</td>
-                    <td>Rp {{ number_format($totalObat, 0, ',', '.') }}</td>
+                    <td class="report-total-label">Total Biaya Obat (Diserahkan)</td>
+                    <td class="money">Rp {{ number_format($totalObat, 0, ',', '.') }}</td>
                 </tr>
-                <tr>
-                    <td style="background: #e0e0e0; font-weight: bold; font-size: 15px;">TOTAL PENDAPATAN</td>
-                    <td style="background: #e0e0e0; font-weight: bold; font-size: 15px;">
+                <tr class="report-total-row">
+                    <td>TOTAL PENDAPATAN</td>
+                    <td class="money">
                         Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
                     </td>
                 </tr>
             </tbody>
         </table>
-        <p style="font-size: 11px; color: #666; margin-top: 10px;">*Pendapatan dihitung dari kunjungan berstatus Selesai pada periode ini.</p>
+        </div>
+        <p class="report-note">*Pendapatan dihitung dari kunjungan berstatus Selesai pada periode ini.</p>
+        </section>
     </div>
 
     <!-- KOLOM KANAN -->
-    <div>
+    <div class="report-column">
         <!-- Laporan Stok Obat -->
-        <h2 style="font-size: 16px; margin-bottom: 15px;">Laporan Stok Obat (Saat Ini)</h2>
-        <div style="max-height: 500px; overflow-y: auto;">
+        <section class="report-section">
+        <h2 class="section-heading">Laporan Stok Obat (Saat Ini)</h2>
+        <div class="report-table-wrap">
             <table>
-                <thead style="position: sticky; top: 0; background: #f5f5f5;">
+                <thead>
                     <tr>
                         <th>Nama Obat</th>
                         <th>Satuan</th>
@@ -88,7 +97,7 @@
                     <tr>
                         <td>{{ $o->nama }}</td>
                         <td>{{ $o->satuan }}</td>
-                        <td style="{{ $o->total_stok < 10 ? 'color: red; font-weight: bold;' : '' }}">
+                        <td class="{{ $o->total_stok < 10 ? 'stock-low' : 'stock-value' }} numeric">
                             {{ $o->total_stok ?? 0 }}
                         </td>
                     </tr>
@@ -96,12 +105,14 @@
                 </tbody>
             </table>
         </div>
+        </section>
 
         <!-- Laporan Obat Keluar -->
-        <h2 style="font-size: 16px; margin: 24px 0 15px;">Obat Paling Banyak Keluar per Periode</h2>
-        <div style="max-height: 400px; overflow-y: auto;">
-            <table>
-                <thead style="position: sticky; top: 0; background: #f5f5f5;">
+        <section class="report-section">
+        <h2 class="section-heading">Obat Paling Banyak Keluar per Periode</h2>
+        <div class="report-table-wrap">
+            <table class="report-medication-table">
+                <thead>
                     <tr>
                         <th>Peringkat</th>
                         <th>Nama Obat</th>
@@ -119,12 +130,13 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="4" style="text-align: center;">Tidak ada obat yang diserahkan pada periode ini.</td>
+                        <td colspan="4" class="empty-state">Tidak ada obat yang diserahkan pada periode ini.</td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        </section>
     </div>
 
 </div>
