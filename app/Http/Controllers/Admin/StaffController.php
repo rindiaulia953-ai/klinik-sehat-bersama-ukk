@@ -49,6 +49,8 @@ class StaffController extends Controller
         // 1. Tampilkan form ubah
     public function edit(User $user)
     {
+            abort_unless(in_array($user->role, ['petugas', 'dokter'], true), 404);
+
         $polis = Poli::all();
         return view('admin.staff-edit', compact('user', 'polis'));
     }
@@ -56,6 +58,8 @@ class StaffController extends Controller
     // 2. Simpan perubahan data
     public function update(Request $request, User $user)
     {
+            abort_unless(in_array($user->role, ['petugas', 'dokter'], true), 404);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('users')->ignore($user->id)],
@@ -76,6 +80,8 @@ class StaffController extends Controller
     // 3. Reset Password
     public function resetPassword(Request $request, User $user)
     {
+        abort_unless(in_array($user->role, ['petugas', 'dokter'], true), 404);
+
         $request->validate([
             'password' => ['required', 'string', 'min:8'],
         ]);
@@ -83,6 +89,7 @@ class StaffController extends Controller
         $user->update([
             'password' => Hash::make($request->password)
         ]);
+        $user->tokens()->delete();
 
         return redirect()->route('admin.dashboard')->with('success', 'Password berhasil direset.');
     }
@@ -90,12 +97,15 @@ class StaffController extends Controller
     // 4. Nonaktifkan Akun
     public function deactivate(User $user)
     {
+        abort_unless(in_array($user->role, ['petugas', 'dokter'], true), 404);
+
         // Mencegah admin menonaktifkan dirinya sendiri
         if ($user->id === auth()->id()) {
             return back()->withErrors(['msg' => 'Anda tidak dapat menonaktifkan akun sendiri.']);
         }
 
         $user->update(['is_active' => false]);
+        $user->tokens()->delete();
 
         return redirect()->route('admin.dashboard')->with('success', 'Akun berhasil dinonaktifkan.');
     }
