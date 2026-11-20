@@ -6,6 +6,7 @@ use App\Models\Antrian;
 use App\Models\Obat;
 use App\Models\Pasien;
 use App\Models\Poli;
+use App\Models\Resep;
 use App\Models\ResepDetail;
 use App\Models\StokBatch;
 use App\Models\User;
@@ -34,13 +35,19 @@ class DoctorQueueWorkflowTest extends TestCase
             'obat_id' => $obat->id,
             'nomor_batch' => 'BATCH-001',
             'tanggal_kedaluwarsa' => today()->addDays(10),
-            'jumlah' => 4,
+            'jumlah' => 2,
         ]);
-        $selectedBatch = StokBatch::create([
+        $laterBatch = StokBatch::create([
             'obat_id' => $obat->id,
             'nomor_batch' => 'BATCH-002',
             'tanggal_kedaluwarsa' => today()->addDays(60),
-            'jumlah' => 5,
+            'jumlah' => 4,
+        ]);
+        $expiredBatch = StokBatch::create([
+            'obat_id' => $obat->id,
+            'nomor_batch' => 'BATCH-EXPIRED',
+            'tanggal_kedaluwarsa' => today()->subDay(),
+            'jumlah' => 10,
         ]);
 
         $this->actingAs($doctor)
@@ -98,7 +105,9 @@ class DoctorQueueWorkflowTest extends TestCase
         $this->get(route('petugas.penyerahan.show', $antrian))
             ->assertOk()
             ->assertSee('Penyerahan Obat')
-            ->assertSee('Paracetamol');
+            ->assertSee('Paracetamol')
+            ->assertSee('Akan diambil: BATCH-001 x 2, BATCH-002 x 1')
+            ->assertDontSee('name="batches[');
 
         auth()->forgetGuards();
         $tokenResponse = $this->postJson('/api/v1/login', [
@@ -113,41 +122,10 @@ class DoctorQueueWorkflowTest extends TestCase
             ->assertJsonPath('antrian_aktif.selesai', false)
             ->assertJsonPath('bisa_mendaftar_antrian_baru', false);
 
-        $otherObat = Obat::create([
-            'kode' => 'OBT-002',
-            'nama' => 'Cetirizine',
-            'satuan' => 'Tablet',
-            'harga_jual' => 800,
-        ]);
-        $otherObatBatch = StokBatch::create([
-            'obat_id' => $otherObat->id,
-            'nomor_batch' => 'BATCH-OTHER',
-            'tanggal_kedaluwarsa' => today()->addMonth(),
-            'jumlah' => 5,
-        ]);
-
-        $this->actingAs($petugas)
-            ->from(route('petugas.penyerahan.show', $antrian))
-            ->post(route('petugas.penyerahan.store', $antrian), [
-                'batches' => [
-                    $resepDetail->id => [$otherObatBatch->id => 3],
-                ],
-            ])
-            ->assertRedirect(route('petugas.penyerahan.show', $antrian))
-            ->assertSessionHas('error');
-
-        $this->assertDatabaseHas('stok_batches', [
-            'id' => $otherObatBatch->id,
-            'jumlah' => 5,
-        ]);
-        $this->assertDatabaseMissing('penyerahan_obats', [
-            'antrian_id' => $antrian->id,
-        ]);
-
         $this->actingAs($petugas)
             ->post(route('petugas.penyerahan.store', $antrian), [
                 'batches' => [
-                    $resepDetail->id => [$selectedBatch->id => 3],
+                    $resepDetail->id => [$laterBatch->id => 3],
                 ],
             ])
             ->assertRedirect(route('petugas.penyerahan.struk', $antrian));
@@ -157,33 +135,57 @@ class DoctorQueueWorkflowTest extends TestCase
             'status' => 'selesai',
         ]);
         $this->assertDatabaseHas('stok_batches', [
-            'id' => $selectedBatch->id,
-            'jumlah' => 2,
+            'id' => $laterBatch->id,
+            'jumlah' => 3,
         ]);
         $this->assertDatabaseHas('stok_batches', [
             'id' => $fefoBatch->id,
-            'jumlah' => 4,
+            'jumlah' => 0,
+        ]);
+        $this->assertDatabaseHas('stok_batches', [
+            'id' => $expiredBatch->id,
+            'jumlah' => 10,
         ]);
         $this->assertDatabaseHas('penyerahan_details', [
             'obat_id' => $obat->id,
-            'stok_batch_id' => $selectedBatch->id,
-            'jumlah' => 3,
+            'stok_batch_id' => $fefoBatch->id,
+            'jumlah' => 2,
             'harga_satuan' => 1000,
         ]);
+        $this->assertDatabaseHas('penyerahan_details', [
+            'obat_id' => $obat->id,
+            'stok_batch_id' => $laterBatch->id,
+            'jumlah' => 1,
+            'harga_satuan' => 1000,
+        ]);
+        $this->assertDatabaseCount('penyerahan_details', 2);
 
         $this->get(route('petugas.penyerahan.struk', $antrian))
             ->assertOk()
+            ->assertSee('Paracetamol')
+            ->assertSee('Rp53.000');
+
+        $obat->update(['harga_jual' => 2000]);
+        $this->get(route('petugas.penyerahan.struk', $antrian))
+            ->assertOk()
+            ->assertSee('Rp53.000')
+            ->assertDontSee('Rp56.000');
+
+        $this->actingAs($doctor)
+            ->get(route('dokter.dashboard'))
+            ->assertOk()
+            ->assertSee('href="' . route('dokter.riwayat.show', $antrian->pasien_id) . '"', false)
+            ->assertSee('>Riwayat</a>', false);
+
+        $this->get(route('dokter.riwayat.show', $antrian->pasien_id))
+            ->assertOk()
+            ->assertSee('Demam')
             ->assertSee('Paracetamol');
 
         $this->actingAs($doctor)
             ->get(route('dokter.riwayat.index'))
             ->assertOk()
             ->assertSee('Pasien Uji');
-
-        $this->get(route('dokter.riwayat.show', $antrian->pasien_id))
-            ->assertOk()
-            ->assertSee('Demam')
-            ->assertSee('Paracetamol');
 
         $this->get(route('dokter.laporan.index'))
             ->assertOk()
@@ -199,7 +201,7 @@ class DoctorQueueWorkflowTest extends TestCase
             ->assertJsonPath('bisa_mendaftar_antrian_baru', true);
     }
 
-    public function test_doctor_can_finish_examination_without_prescription(): void
+    public function test_doctor_without_prescription_leaves_patient_waiting_for_medication(): void
     {
         [$doctor, , $antrian] = $this->createQueue();
         $antrian->update(['status' => 'diperiksa', 'dokter_id' => $doctor->id]);
@@ -212,8 +214,246 @@ class DoctorQueueWorkflowTest extends TestCase
 
         $this->assertDatabaseHas('antrians', [
             'id' => $antrian->id,
+            'status' => 'menunggu_obat',
+        ]);
+    }
+
+    public function test_staff_can_complete_a_visit_without_prescription(): void
+    {
+        [, , $antrian] = $this->createQueue();
+        $antrian->update(['status' => 'menunggu_obat']);
+        $petugas = User::create([
+            'name' => 'Petugas Uji',
+            'username' => 'petugas-tanpa-resep',
+            'password' => Hash::make('password'),
+            'role' => 'petugas',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($petugas)
+            ->get(route('petugas.penyerahan.show', $antrian))
+            ->assertOk()
+            ->assertSee('Kunjungan ini tanpa resep.')
+            ->assertSee('Selesaikan Kunjungan');
+        $this->get(route('petugas.penyerahan.struk', $antrian))->assertNotFound();
+
+        $this->post(route('petugas.penyerahan.store', $antrian))
+            ->assertRedirect(route('petugas.penyerahan.struk', $antrian));
+        $this->get(route('petugas.penyerahan.struk', $antrian))->assertOk();
+
+        $this->assertDatabaseHas('antrians', [
+            'id' => $antrian->id,
             'status' => 'selesai',
         ]);
+        $this->assertDatabaseHas('penyerahan_obats', [
+            'antrian_id' => $antrian->id,
+            'petugas_id' => $petugas->id,
+        ]);
+        $this->assertDatabaseCount('penyerahan_details', 0);
+    }
+
+    public function test_staff_records_insufficient_stock_and_missing_price_as_bought_out_without_reducing_stock(): void
+    {
+        [, , $antrian] = $this->createQueue();
+        $antrian->update(['status' => 'menunggu_obat']);
+        $doctor = User::where('role', 'dokter')->firstOrFail();
+        $resep = Resep::create([
+            'antrian_id' => $antrian->id,
+            'dokter_id' => $doctor->id,
+            'catatan' => 'Perlu obat',
+        ]);
+
+        $insufficientDrug = Obat::create([
+            'kode' => 'OBT-LOW',
+            'nama' => 'Stok Kurang',
+            'satuan' => 'Tablet',
+            'harga_jual' => 1000,
+        ]);
+        $insufficientBatch = StokBatch::create([
+            'obat_id' => $insufficientDrug->id,
+            'nomor_batch' => 'BATCH-LOW',
+            'tanggal_kedaluwarsa' => today()->addDays(10),
+            'jumlah' => 2,
+        ]);
+        $unpricedDrug = Obat::create([
+            'kode' => 'OBT-NULL',
+            'nama' => 'Harga Kosong',
+            'satuan' => 'Tablet',
+            'harga_jual' => null,
+        ]);
+        $unpricedBatch = StokBatch::create([
+            'obat_id' => $unpricedDrug->id,
+            'nomor_batch' => 'BATCH-NULL',
+            'tanggal_kedaluwarsa' => today()->addDays(10),
+            'jumlah' => 5,
+        ]);
+        $availableDrug = Obat::create([
+            'kode' => 'OBT-OK',
+            'nama' => 'Stok Cukup',
+            'satuan' => 'Tablet',
+            'harga_jual' => 1500,
+        ]);
+        $availableBatch = StokBatch::create([
+            'obat_id' => $availableDrug->id,
+            'nomor_batch' => 'BATCH-OK',
+            'tanggal_kedaluwarsa' => today()->addDays(20),
+            'jumlah' => 5,
+        ]);
+        ResepDetail::create([
+            'resep_id' => $resep->id,
+            'obat_id' => $insufficientDrug->id,
+            'jumlah' => 3,
+        ]);
+        ResepDetail::create([
+            'resep_id' => $resep->id,
+            'obat_id' => $unpricedDrug->id,
+            'jumlah' => 3,
+        ]);
+        ResepDetail::create([
+            'resep_id' => $resep->id,
+            'obat_id' => $availableDrug->id,
+            'jumlah' => 3,
+        ]);
+        $petugas = User::create([
+            'name' => 'Petugas Uji',
+            'username' => 'petugas-tidak-cukup',
+            'password' => Hash::make('password'),
+            'role' => 'petugas',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.penyerahan.store', $antrian))
+            ->assertRedirect(route('petugas.penyerahan.struk', $antrian));
+
+        $this->assertDatabaseHas('stok_batches', ['id' => $insufficientBatch->id, 'jumlah' => 2]);
+        $this->assertDatabaseHas('stok_batches', ['id' => $unpricedBatch->id, 'jumlah' => 5]);
+        $this->assertDatabaseHas('beli_di_luars', [
+            'obat_id' => $insufficientDrug->id,
+            'jumlah' => 3,
+        ]);
+        $this->assertDatabaseHas('beli_di_luars', [
+            'obat_id' => $unpricedDrug->id,
+            'jumlah' => 3,
+        ]);
+        $this->assertDatabaseHas('stok_batches', ['id' => $availableBatch->id, 'jumlah' => 2]);
+        $this->assertDatabaseHas('penyerahan_details', [
+            'obat_id' => $availableDrug->id,
+            'stok_batch_id' => $availableBatch->id,
+            'jumlah' => 3,
+        ]);
+        $this->assertDatabaseCount('penyerahan_details', 1);
+    }
+
+    public function test_inactive_api_user_is_rejected_and_all_tokens_are_deleted(): void
+    {
+        [, $patientUser] = $this->createQueue();
+        $token = $patientUser->createToken('patient-app')->plainTextToken;
+        $patientUser->update(['is_active' => false]);
+
+        $this->withToken($token)
+            ->getJson('/api/v1/pasien/antrian')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Akun tidak aktif.');
+
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_id' => $patientUser->id,
+        ]);
+    }
+
+    public function test_patient_password_reset_revokes_existing_api_tokens(): void
+    {
+        [, $patientUser, $antrian] = $this->createQueue();
+        $token = $patientUser->createToken('patient-app')->plainTextToken;
+        $petugas = User::create([
+            'name' => 'Petugas Uji',
+            'username' => 'petugas-reset-pasien',
+            'password' => Hash::make('password'),
+            'role' => 'petugas',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.pasien.reset-password', $antrian->pasien))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_id' => $patientUser->id,
+        ]);
+        auth()->forgetGuards();
+        $this->withToken($token)
+            ->getJson('/api/v1/pasien/antrian')
+            ->assertUnauthorized();
+    }
+
+    public function test_doctor_cannot_skip_queue_status_or_examine_another_poli_patient(): void
+    {
+        [$doctor, , $antrian] = $this->createQueue();
+        $otherPoli = Poli::create([
+            'nama' => 'Poli Gigi',
+            'kode' => 'G',
+            'biaya_konsultasi' => 50000,
+        ]);
+        $otherPoliQueue = Antrian::create([
+            'pasien_id' => $antrian->pasien_id,
+            'poli_id' => $otherPoli->id,
+            'nomor_antrian' => 'G-001',
+            'tanggal' => today(),
+            'jenis_pasien' => 'umum',
+            'biaya_konsultasi' => 50000,
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($doctor)
+            ->post(route('dokter.pemeriksaan.store', $antrian), [
+                'diagnosis' => 'Melewati pemeriksaan',
+            ])
+            ->assertNotFound();
+
+        $this->post(route('dokter.antrian.mulai-periksa', $otherPoliQueue))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('antrians', [
+            'id' => $antrian->id,
+            'status' => 'menunggu',
+            'dokter_id' => null,
+        ]);
+        $this->assertDatabaseHas('antrians', [
+            'id' => $otherPoliQueue->id,
+            'status' => 'menunggu',
+            'dokter_id' => null,
+        ]);
+    }
+
+    public function test_doctor_history_search_does_not_include_patients_from_other_poli(): void
+    {
+        [$doctor] = $this->createQueue();
+        $otherPoli = Poli::create([
+            'nama' => 'Poli Gigi',
+            'kode' => 'G',
+            'biaya_konsultasi' => 50000,
+        ]);
+        $otherPatient = Pasien::create([
+            'no_rm' => 'RM-OTHER-001',
+            'nik' => '9876543210987654',
+            'nama' => 'Pasien Poli Lain',
+            'tanggal_lahir' => '1985-01-01',
+            'jenis_pasien' => 'umum',
+        ]);
+        Antrian::create([
+            'pasien_id' => $otherPatient->id,
+            'poli_id' => $otherPoli->id,
+            'nomor_antrian' => 'G-001',
+            'tanggal' => today(),
+            'jenis_pasien' => 'umum',
+            'biaya_konsultasi' => 50000,
+            'status' => 'selesai',
+        ]);
+
+        $this->actingAs($doctor)
+            ->get(route('dokter.riwayat.index', ['search' => 'RM-OTHER-001']))
+            ->assertOk()
+            ->assertDontSee('Pasien Poli Lain');
     }
 
     private function createQueue(): array
