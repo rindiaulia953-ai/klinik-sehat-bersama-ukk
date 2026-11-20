@@ -100,16 +100,11 @@ class DashboardController extends Controller
                 $resep->details()->create($item);
             }
 
-            $antrian->update([
-                'status' => empty($data['obat']) ? 'selesai' : 'menunggu_obat',
-            ]);
+            $antrian->update(['status' => 'menunggu_obat']);
         });
 
-        $message = empty($data['obat'])
-            ? 'Pemeriksaan selesai.'
-            : 'Pemeriksaan selesai. Pasien menunggu penyerahan obat.';
-
-        return redirect()->route('dokter.dashboard')->with('success', $message);
+        return redirect()->route('dokter.dashboard')
+            ->with('success', 'Pemeriksaan selesai. Pasien menunggu penyerahan obat.');
     }
 
     private function ensureAntrianDokter(Request $request, Antrian $antrian): void

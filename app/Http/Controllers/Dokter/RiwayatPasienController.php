@@ -19,9 +19,11 @@ class RiwayatPasienController extends Controller
             $query->where('poli_id', $dokter->poli_id);
         })
         ->when($search, function ($query, $search) {
-            return $query->where('nama', 'like', "%{$search}%")
-                         ->orWhere('no_rm', 'like', "%{$search}%")
-                         ->orWhere('nik', 'like', "%{$search}%");
+            return $query->where(function ($query) use ($search) {
+                $query->where('nama', 'like', "%{$search}%")
+                    ->orWhere('no_rm', 'like', "%{$search}%")
+                    ->orWhere('nik', 'like', "%{$search}%");
+            });
         })
         ->orderBy('nama', 'asc')
         ->paginate(10); // Gunakan pagination agar rapi
