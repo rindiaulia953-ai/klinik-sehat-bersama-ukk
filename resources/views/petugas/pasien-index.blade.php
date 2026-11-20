@@ -7,26 +7,27 @@
 </div>
 
 @if(session('success'))
-    <div style="background: #dcfce7; color: #166534; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-success">
         {{ session('success') }}
     </div>
 @endif
 @if(session('error'))
-    <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-error">
         {{ session('error') }}
     </div>
 @endif
 
 <form action="{{ route('petugas.dashboard') }}" method="GET" class="search-container">
-    <div>
-        <label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Cari Pasien</label>
+    <div class="form-group">
+        <label>Cari Pasien</label>
         <input type="text" name="search" value="{{ $search }}" placeholder="Ketik nama atau NIK...">
     </div>
-    <div style="display: flex; align-items: flex-end;">
-        <button type="submit" class="btn">Cari</button>
+    <div class="search-actions">
+        <button type="submit" class="btn btn-primary">Cari</button>
     </div>
 </form>
 
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -46,18 +47,18 @@
             <td>{{ \Carbon\Carbon::parse($p->tanggal_lahir)->format('d/m/Y') }}</td>
             <td>
                 <div class="btn-group">
-                    <a href="{{ route('petugas.pasien.edit', $p->id) }}" class="btn">Ubah</a>
-                    <a href="{{ route('petugas.antrian.index', ['pasien_id' => $p->id]) }}" class="btn btn-dark">Buat Antrian</a>
+                    <a href="{{ route('petugas.pasien.edit', $p->id) }}" class="btn btn-small">Ubah</a>
+                    <a href="{{ route('petugas.antrian.index', ['pasien_id' => $p->id]) }}" class="btn btn-primary btn-small">Buat Antrian</a>
                     
                     @if($p->user_id)
-                        <form action="{{ route('petugas.pasien.reset-password', $p->id) }}" method="POST" onsubmit="return confirm('Reset password akun pasien ini?')">
+                        <form action="{{ route('petugas.pasien.reset-password', $p->id) }}" method="POST" onsubmit="return confirm('Reset password akun pasien ini?')" class="inline-form">
                             @csrf
-                            <button type="submit" class="btn">Reset Password</button>
+                            <button type="submit" class="btn btn-small">Reset Password</button>
                         </form>
                     @else
-                        <form action="{{ route('petugas.pasien.buat-akun', $p->id) }}" method="POST" onsubmit="return confirm('Buatkan akun APK untuk pasien ini?')">
+                        <form action="{{ route('petugas.pasien.buat-akun', $p->id) }}" method="POST" onsubmit="return confirm('Buatkan akun APK untuk pasien ini?')" class="inline-form">
                             @csrf
-                            <button type="submit" class="btn">Buat Akun</button>
+                            <button type="submit" class="btn btn-small">Buat Akun</button>
                         </form>
                     @endif
                 </div>
@@ -65,9 +66,10 @@
         </tr>
         @empty
         <tr>
-            <td colspan="5" style="text-align: center;">Data pasien tidak ditemukan.</td>
+            <td colspan="5" class="empty-state">Data pasien tidak ditemukan.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
 @endsection

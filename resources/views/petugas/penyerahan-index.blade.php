@@ -6,11 +6,12 @@
 </div>
 
 @if(session('error'))
-    <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-error">
         {{ session('error') }}
     </div>
 @endif
 
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -31,16 +32,17 @@
             <td>{{ $a->pasien->nama }}</td>
             <td>{{ $a->poli->nama }}</td>
             <td>{{ strtoupper($a->jenis_pasien) }}</td>
-            <td><span class="badge">Menunggu Obat</span></td>
+            <td><span class="badge status-menunggu_obat">Menunggu Obat</span></td>
             <td>
-                <a href="{{ route('petugas.penyerahan.show', $a->id) }}" class="btn btn-dark">Serahkan Obat</a>
+                <a href="{{ route('petugas.penyerahan.show', $a->id) }}" class="btn btn-primary">Serahkan Obat</a>
             </td>
         </tr>
         @empty
         <tr>
-            <td colspan="7" style="text-align: center;">Tidak ada antrian obat saat ini.</td>
+            <td colspan="7" class="empty-state">Tidak ada antrian obat saat ini.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
 @endsection

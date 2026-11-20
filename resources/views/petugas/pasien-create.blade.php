@@ -5,45 +5,45 @@
     <h1 class="page-title">Pasien Baru</h1>
 </div>
 
-<div style="max-width: 500px;">
-    <form action="{{ route('petugas.pasien.store') }}" method="POST">
+<div class="card narrow-card">
+    <form action="{{ route('petugas.pasien.store') }}" method="POST" class="form-stack">
         @csrf
         
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Nomor RM</label>
-            <input type="text" value="Otomatis (RM-XXXXXX)" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; background-color: #f5f5f5;" disabled>
+        <div class="form-group">
+            <label>Nomor RM</label>
+            <input type="text" value="Otomatis (RM-XXXXXX)" class="readonly-input" disabled>
         </div>
 
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Nama Lengkap</label>
-            <input type="text" name="nama" value="{{ old('nama') }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
-            @error('nama') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+        <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" name="nama" value="{{ old('nama') }}" required>
+            @error('nama') <span class="field-error">{{ $message }}</span> @enderror
         </div>
 
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">NIK (16 digit angka)</label>
-            <input type="text" name="nik" value="{{ old('nik') }}" maxlength="16" style="width: 100%; padding: 8px; border: 1px solid {{ $errors->has('nik') ? 'red' : '#ccc' }}; border-radius: 4px;" required>
-            @error('nik') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+        <div class="form-group">
+            <label>NIK (16 digit angka)</label>
+            <input type="text" name="nik" value="{{ old('nik') }}" maxlength="16" required>
+            @error('nik') <span class="field-error">{{ $message }}</span> @enderror
         </div>
 
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Tanggal Lahir</label>
-            <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
-            @error('tanggal_lahir') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+        <div class="form-group">
+            <label>Tanggal Lahir</label>
+            <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" required>
+            @error('tanggal_lahir') <span class="field-error">{{ $message }}</span> @enderror
         </div>
 
-        <div style="margin-bottom: 25px;">
-            <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Jenis Pasien Bawaan</label>
-            <select name="jenis_pasien" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+        <div class="form-group">
+            <label>Jenis Pasien Bawaan</label>
+            <select name="jenis_pasien" required>
                 <option value="umum" {{ old('jenis_pasien') == 'umum' ? 'selected' : '' }}>Umum</option>
                 <option value="bpjs" {{ old('jenis_pasien') == 'bpjs' ? 'selected' : '' }}>BPJS</option>
             </select>
-            @error('jenis_pasien') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+            @error('jenis_pasien') <span class="field-error">{{ $message }}</span> @enderror
         </div>
 
         <div class="btn-group">
-            <button type="submit" class="btn btn-dark">Simpan</button>
-            <a href="{{ route('petugas.dashboard') }}" class="btn">Batal</a>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{{ route('petugas.dashboard') }}" class="btn btn-secondary">Batal</a>
         </div>
     </form>
 </div>

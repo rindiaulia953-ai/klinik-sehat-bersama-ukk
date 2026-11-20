@@ -1,18 +1,19 @@
 @extends('layouts.app')
 
 @section('content')
-<h1 class="page-title" style="margin-bottom: 20px;">Pasien</h1>
+<h1 class="page-title page-heading">Pasien</h1>
 
 <div class="search-container">
-    <div>
-        <label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Cari Pasien</label>
+    <div class="form-group">
+        <label>Cari Pasien</label>
         <input type="text" placeholder="Ketik nama atau NIK...">
     </div>
-    <div style="display: flex; align-items: flex-end;">
-        <button class="btn">Cari</button>
+    <div class="search-actions">
+        <button class="btn btn-primary">Cari</button>
     </div>
 </div>
 
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -44,9 +45,10 @@
         </tr>
         @empty
         <tr>
-            <td colspan="5" style="text-align: center;">Belum ada data pasien.</td>
+            <td colspan="5" class="empty-state">Belum ada data pasien.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
 @endsection

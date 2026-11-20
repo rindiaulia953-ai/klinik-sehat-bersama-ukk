@@ -6,63 +6,64 @@
 </div>
 
 @if(session('success'))
-    <div style="background: #dcfce7; color: #166534; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-success">
         {{ session('success') }}
     </div>
 @endif
 
 <!-- Form Input Stok Masuk -->
-<div style="background: #fafafa; padding: 20px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 24px; max-width: 800px;">
-    <h2 style="font-size: 16px; margin-bottom: 15px;">Catat Batch Baru</h2>
+<div class="card stock-form-card">
+    <h2 class="section-heading">Catat Batch Baru</h2>
     
-    <form action="{{ route('petugas.stok-masuk.store') }}" method="POST">
+    <form action="{{ route('petugas.stok-masuk.store') }}" method="POST" class="form-stack">
         @csrf
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+        <div class="form-grid">
             
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Pilih Obat</label>
-                <select name="obat_id" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+            <div class="form-group">
+                <label>Pilih Obat</label>
+                <select name="obat_id" required>
                     <option value="">-- Pilih Obat --</option>
                     @foreach($obats as $obat)
                         <option value="{{ $obat->id }}" {{ old('obat_id') == $obat->id ? 'selected' : '' }}>{{ $obat->nama }} ({{ $obat->satuan }})</option>
                     @endforeach
                 </select>
-                @error('obat_id') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+                @error('obat_id') <span class="field-error">{{ $message }}</span> @enderror
             </div>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Nomor Batch</label>
-                <input type="text" name="nomor_batch" value="{{ old('nomor_batch') }}" placeholder="Contoh: BATCH-001" style="width: 100%; padding: 8px; border: 1px solid {{ $errors->has('nomor_batch') ? 'red' : '#ccc' }}; border-radius: 4px;" required>
-                @error('nomor_batch') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+            <div class="form-group">
+                <label>Nomor Batch</label>
+                <input type="text" name="nomor_batch" value="{{ old('nomor_batch') }}" placeholder="Contoh: BATCH-001" required>
+                @error('nomor_batch') <span class="field-error">{{ $message }}</span> @enderror
             </div>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Tanggal Kedaluwarsa</label>
-                <input type="date" name="tanggal_kedaluwarsa" value="{{ old('tanggal_kedaluwarsa') }}" style="width: 100%; padding: 8px; border: 1px solid {{ $errors->has('tanggal_kedaluwarsa') ? 'red' : '#ccc' }}; border-radius: 4px;" required>
-                @error('tanggal_kedaluwarsa') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+            <div class="form-group">
+                <label>Tanggal Kedaluwarsa</label>
+                <input type="date" name="tanggal_kedaluwarsa" value="{{ old('tanggal_kedaluwarsa') }}" required>
+                @error('tanggal_kedaluwarsa') <span class="field-error">{{ $message }}</span> @enderror
             </div>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Jumlah Masuk</label>
-                <input type="number" name="jumlah" value="{{ old('jumlah') }}" min="1" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
-                @error('jumlah') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+            <div class="form-group">
+                <label>Jumlah Masuk</label>
+                <input type="number" name="jumlah" value="{{ old('jumlah') }}" min="1" required>
+                @error('jumlah') <span class="field-error">{{ $message }}</span> @enderror
             </div>
 
-            <div style="grid-column: span 2;">
-                <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Nomor Faktur / PO (Opsional)</label>
-                <input type="text" name="nomor_faktur" value="{{ old('nomor_faktur') }}" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            <div class="form-group span-2">
+                <label>Nomor Faktur / PO (Opsional)</label>
+                <input type="text" name="nomor_faktur" value="{{ old('nomor_faktur') }}">
             </div>
 
         </div>
 
         <div class="btn-group">
-            <button type="submit" class="btn btn-dark">Simpan Stok</button>
+            <button type="submit" class="btn btn-primary">Simpan Stok</button>
         </div>
     </form>
 </div>
 
 <!-- Tabel Riwayat Batch -->
-<h2 style="font-size: 16px; margin-bottom: 15px;">Riwayat Batch di Sistem</h2>
+<h2 class="section-heading">Riwayat Batch di Sistem</h2>
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -84,17 +85,18 @@
             <td>{{ $b->nomor_faktur ?? '-' }}</td>
             <td>
                 @if(\Carbon\Carbon::parse($b->tanggal_kedaluwarsa)->isPast())
-                    <span class="badge" style="color: red; border-color: red;">Kedaluwarsa</span>
+                    <span class="badge badge-expired">Kedaluwarsa</span>
                 @else
-                    <span class="badge" style="color: green; border-color: green;">Aman</span>
+                    <span class="badge badge-safe">Aman</span>
                 @endif
             </td>
         </tr>
         @empty
         <tr>
-            <td colspan="6" style="text-align: center;">Belum ada data batch obat.</td>
+            <td colspan="6" class="empty-state">Belum ada data batch obat.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
 @endsection

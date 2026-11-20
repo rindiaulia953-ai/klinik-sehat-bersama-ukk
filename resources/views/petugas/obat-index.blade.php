@@ -12,16 +12,17 @@
 </div>
 
 @if(session('success'))
-    <div style="background: #dcfce7; color: #166534; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-success">
         {{ session('success') }}
     </div>
 @endif
 @if(session('error'))
-    <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-error">
         {{ session('error') }}
     </div>
 @endif
 
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -39,34 +40,35 @@
             <td>{{ $o->kode }}</td>
             <td>{{ $o->nama }}</td>
             <td>{{ $o->satuan }}</td>
-            <td>
+            <td class="money">
                 @if($o->harga_jual)
                     Rp {{ number_format($o->harga_jual, 0, ',', '.') }}
                 @else
-                    <span style="color: red; font-style: italic;">Belum terisi</span>
+                    <span class="text-danger"><em>Belum terisi</em></span>
                 @endif
             </td>
             <td>
                 @if($o->harga_jual)
-                    <span class="badge" style="color: green; border-color: green;">Aktif</span>
+                    <span class="badge badge-success">Aktif</span>
                 @else
-                    <span class="badge" style="color: red; border-color: red;">Butuh Harga</span>
+                    <span class="badge badge-danger">Butuh Harga</span>
                 @endif
             </td>
             <td>
                 <!-- Form Ubah Harga Inline -->
-                <form action="{{ route('petugas.obat.update', $o->id) }}" method="POST" style="display: flex; gap: 5px;">
+                <form action="{{ route('petugas.obat.update', $o->id) }}" method="POST" class="price-form">
                     @csrf
-                    <input type="number" name="harga_jual" value="{{ $o->harga_jual }}" placeholder="Harga (Rp)" style="padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; width: 120px;" required min="1">
-                    <button type="submit" class="btn">Ubah</button>
+                    <input type="number" name="harga_jual" value="{{ $o->harga_jual }}" placeholder="Harga (Rp)" class="price-input" required min="1">
+                    <button type="submit" class="btn btn-primary btn-small">Ubah</button>
                 </form>
             </td>
         </tr>
         @empty
         <tr>
-            <td colspan="6" style="text-align: center;">Belum ada data obat.</td>
+            <td colspan="6" class="empty-state">Belum ada data obat.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
 @endsection

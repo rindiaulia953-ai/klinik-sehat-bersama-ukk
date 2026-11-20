@@ -6,13 +6,13 @@
 </div>
 
 @if(session('error'))
-    <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-error">
         {{ session('error') }}
     </div>
 @endif
 @if($errors->any())
-    <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
-        <ul style="margin-left: 18px;">
+    <div class="alert alert-error">
+        <ul>
             @foreach($errors->all() as $message)
                 <li>{{ $message }}</li>
             @endforeach
@@ -21,27 +21,27 @@
 @endif
 
 <!-- Info Pasien -->
-<table style="margin-bottom: 24px;">
+<table class="info-table">
     <tbody>
-        <tr><td style="background: #fafafa; font-weight: bold; width: 150px;">No Antrian</td><td>{{ $antrian->nomor_antrian }}</td></tr>
-        <tr><td style="background: #fafafa; font-weight: bold;">No RM</td><td>{{ $antrian->pasien->no_rm }}</td></tr>
-        <tr><td style="background: #fafafa; font-weight: bold;">Nama Pasien</td><td>{{ $antrian->pasien->nama }}</td></tr>
-        <tr><td style="background: #fafafa; font-weight: bold;">Poli</td><td>{{ $antrian->poli->nama }}</td></tr>
-        <tr><td style="background: #fafafa; font-weight: bold;">Jenis Pasien</td><td>{{ strtoupper($antrian->jenis_pasien) }}</td></tr>
+        <tr><td>No Antrian</td><td>{{ $antrian->nomor_antrian }}</td></tr>
+        <tr><td>No RM</td><td>{{ $antrian->pasien->no_rm }}</td></tr>
+        <tr><td>Nama Pasien</td><td>{{ $antrian->pasien->nama }}</td></tr>
+        <tr><td>Poli</td><td>{{ $antrian->poli->nama }}</td></tr>
+        <tr><td>Jenis Pasien</td><td>{{ strtoupper($antrian->jenis_pasien) }}</td></tr>
     </tbody>
 </table>
 
-<h2 style="font-size: 16px; margin-bottom: 15px;">Resep</h2>
+<h2 class="section-heading">Resep</h2>
 
 @if(!$resep)
-    <div style="border: 1px dashed #ccc; padding: 30px; text-align: center; color: #666; margin-bottom: 20px;">
+    <div class="empty-state panel-muted mb-4">
         Kunjungan ini tanpa resep.
     </div>
     <form action="{{ route('petugas.penyerahan.store', $antrian->id) }}" method="POST">
         @csrf
         <div class="btn-group">
-            <button type="submit" class="btn btn-dark">Selesaikan Kunjungan</button>
-            <a href="{{ route('petugas.penyerahan.index') }}" class="btn">Kembali ke Antrian</a>
+            <button type="submit" class="btn btn-primary">Selesaikan Kunjungan</button>
+            <a href="{{ route('petugas.penyerahan.index') }}" class="btn btn-secondary">Kembali ke Antrian</a>
         </div>
     </form>
 @else
@@ -49,22 +49,22 @@
         @csrf
 
         @foreach($dataObat as $d)
-        <div style="border: 1px solid #ccc; margin-bottom: 15px; border-radius: 6px; overflow: hidden;">
+        <div class="medicine-card">
             <!-- Header Obat -->
-            <div style="background: #f9f9f9; padding: 12px; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center;">
-                <div>
+            <div class="medicine-card-header">
+                <div class="medicine-summary">
                     <strong>{{ $d->nama }}</strong> - Diminta: {{ $d->jumlah_resep }} {{ $d->satuan }}
                     @if($d->harga_jual)
-                        <span style="margin-left: 10px; font-size: 12px; color: #666;">(Harga: Rp {{ number_format($d->harga_jual, 0, ',', '.') }})</span>
+                        <span class="medicine-price">(Harga: Rp {{ number_format($d->harga_jual, 0, ',', '.') }})</span>
                     @else
-                        <span style="margin-left: 10px; font-size: 12px; color: red;">(Harga belum terisi)</span>
+                        <span class="medicine-price medicine-price-missing">(Harga belum terisi)</span>
                     @endif
                 </div>
                 <div>
                     @if(str_contains($d->status, 'Beli di luar'))
-                        <span class="badge" style="color: red; border-color: red;">{{ $d->status }}</span>
+                        <span class="badge badge-beli-luar">{{ $d->status }}</span>
                     @else
-                        <span class="badge" style="color: green; border-color: green;">
+                        <span class="badge badge-success">
                             Akan diambil: {{ implode(', ', $d->alokasi) }}
                         </span>
                     @endif
@@ -73,24 +73,24 @@
 
             <!-- Tabel Batch (Hanya muncul jika bukan Beli di Luar) -->
             @if(!str_contains($d->status, 'Beli di luar'))
-            <div style="padding: 12px;">
-                <p style="font-size: 12px; margin-bottom: 8px; color: #666;">
+            <div class="medicine-card-body">
+                <p>
                     Informasi batch yang tersedia. Sistem akan memilih batch berdasarkan FEFO saat penyerahan.
                 </p>
-                <table style="font-size: 12px; width: 100%; border-collapse: collapse;">
+                <table class="table-compact">
                     <thead>
                         <tr>
-                            <th style="padding: 6px; border: 1px solid #ddd; background: #fafafa;">No. Batch</th>
-                            <th style="padding: 6px; border: 1px solid #ddd; background: #fafafa;">Tgl Expired</th>
-                            <th style="padding: 6px; border: 1px solid #ddd; background: #fafafa;">Sisa Stok</th>
+                            <th>No. Batch</th>
+                            <th>Tgl Expired</th>
+                            <th>Sisa Stok</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($d->batches as $b)
                         <tr>
-                            <td style="padding: 6px; border: 1px solid #ddd;">{{ $b->nomor_batch }}</td>
-                            <td style="padding: 6px; border: 1px solid #ddd;">{{ \Carbon\Carbon::parse($b->tanggal_kedaluwarsa)->format('d/m/Y') }}</td>
-                            <td style="padding: 6px; border: 1px solid #ddd;">{{ $b->jumlah }}</td>
+                            <td>{{ $b->nomor_batch }}</td>
+                            <td>{{ \Carbon\Carbon::parse($b->tanggal_kedaluwarsa)->format('d/m/Y') }}</td>
+                            <td>{{ $b->jumlah }}</td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -100,9 +100,9 @@
         </div>
         @endforeach
 
-        <div class="btn-group" style="margin-top: 20px;">
-            <button type="submit" class="btn btn-dark">Serahkan Obat & Selesaikan</button>
-            <a href="{{ route('petugas.penyerahan.index') }}" class="btn">Kembali ke Antrian</a>
+        <div class="btn-group section-spaced">
+            <button type="submit" class="btn btn-primary">Serahkan Obat & Selesaikan</button>
+            <a href="{{ route('petugas.penyerahan.index') }}" class="btn btn-secondary">Kembali ke Antrian</a>
         </div>
     </form>
 @endif

@@ -7,33 +7,35 @@
 </div>
 
 @if(session('success'))
-    <div style="background: #dcfce7; color: #166534; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-success">
         {{ session('success') }}
     </div>
 @endif
 @if(session('error'))
-    <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 13px;">
+    <div class="alert alert-error">
         {{ session('error') }}
     </div>
 @endif
 
 <!-- Filter & Tanggal -->
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-    <form action="{{ route('petugas.antrian.index') }}" method="GET" style="display: flex; align-items: center; gap: 10px;">
-        <label style="font-size: 13px; font-weight: bold;">Filter Poli</label>
-        <select name="poli_id" onchange="this.form.submit()" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;">
+<div class="queue-toolbar">
+    <form action="{{ route('petugas.antrian.index') }}" method="GET" class="queue-filter">
+        <label>Filter Poli</label>
+        <select name="poli_id" onchange="this.form.submit()">
             <option value="">Semua Poli</option>
             @foreach($polis as $poli)
                 <option value="{{ $poli->id }}" {{ $filterPoli == $poli->id ? 'selected' : '' }}>{{ $poli->nama }}</option>
             @endforeach
         </select>
     </form>
-    <div style="font-size: 13px; font-weight: bold;">
+    <div class="queue-date">
         Tanggal: {{ $tanggal->format('d/m/Y') }}
     </div>
 </div>
 
-<h2 style="font-size: 17px; margin: 20px 0 10px;">Antrian Saat Ini</h2>
+<section class="queue-section">
+<h2 class="section-heading">Antrian Saat Ini</h2>
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -55,7 +57,7 @@
             <td>{{ $a->poli->nama }}</td>
             <td>{{ strtoupper($a->jenis_pasien) }}</td>
             <td>
-                <span class="badge">{{ ucwords(str_replace('_', ' ', $a->status)) }}</span>
+                <span class="badge status-{{ $a->status }}">{{ ucwords(str_replace('_', ' ', $a->status)) }}</span>
             </td>
             <td>
                 <div class="btn-group">
@@ -72,13 +74,17 @@
         </tr>
         @empty
         <tr>
-            <td colspan="7" style="text-align: center;">Belum ada antrian hari ini.</td>
+            <td colspan="7" class="empty-state">Belum ada antrian hari ini.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
+</section>
 
-<h2 style="font-size: 17px; margin: 24px 0 10px;">Antrian Penyerahan Obat</h2>
+<section class="queue-section">
+<h2 class="section-heading">Antrian Penyerahan Obat</h2>
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -99,18 +105,20 @@
             <td>{{ $a->pasien->nama }}</td>
             <td>{{ $a->poli->nama }}</td>
             <td>{{ strtoupper($a->jenis_pasien) }}</td>
-            <td><span class="badge">Menunggu Obat</span></td>
+            <td><span class="badge status-menunggu_obat">Menunggu Obat</span></td>
             <td>
                 <a href="{{ route('petugas.penyerahan.show', $a->id) }}" class="btn btn-dark">Serahkan Obat</a>
             </td>
         </tr>
         @empty
         <tr>
-            <td colspan="7" style="text-align: center;">Tidak ada pasien yang menunggu penyerahan obat.</td>
+            <td colspan="7" class="empty-state">Tidak ada pasien yang menunggu penyerahan obat.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
+</section>
 
 <!-- ================= MODAL BUAT ANTRIAN ================= -->
 <div class="modal-overlay" id="modal-antrian">
@@ -120,19 +128,19 @@
             <button class="modal-close" onclick="closeModal()">&times;</button>
         </div>
         
-        <form action="{{ route('petugas.antrian.store') }}" method="POST">
+        <form action="{{ route('petugas.antrian.store') }}" method="POST" class="form-stack">
             @csrf
             
             <!-- Error Antrian Aktif (Halaman 17) -->
             @if($errors->has('error_antrian'))
-                <div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 12px; border: 1px solid #f87171;">
+                <div class="alert alert-error">
                     {{ $errors->first('error_antrian') }}
                 </div>
             @endif
 
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Pasien (nama atau NIK)</label>
-                <select name="pasien_id" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+            <div class="form-group">
+                <label>Pasien (nama atau NIK)</label>
+                <select name="pasien_id" required>
                     <option value="">-- Pilih Pasien --</option>
                     @foreach($pasiens as $p)
                         <option value="{{ $p->id }}" {{ old('pasien_id', $selectedPasienId) == $p->id ? 'selected' : '' }}>
@@ -140,52 +148,42 @@
                         </option>
                     @endforeach
                 </select>
-                @error('pasien_id') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+                @error('pasien_id') <span class="field-error">{{ $message }}</span> @enderror
             </div>
 
-            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
-                <div style="flex: 1;">
-                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Poli</label>
-                    <select name="poli_id" id="poli_id" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required onchange="updateNomorAntrian()">
+            <div class="queue-form-grid">
+                <div class="form-group">
+                    <label>Poli</label>
+                    <select name="poli_id" id="poli_id" required onchange="updateNomorAntrian()">
                         <option value="">-- Pilih Poli --</option>
                         @foreach($polis as $poli)
                             <option value="{{ $poli->id }}" data-kode="{{ $poli->kode }}" {{ old('poli_id') == $poli->id ? 'selected' : '' }}>{{ $poli->nama }}</option>
                         @endforeach
                     </select>
-                    @error('poli_id') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+                    @error('poli_id') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
-                <div style="flex: 1;">
-                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Jenis Pasien</label>
-                    <select name="jenis_pasien" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <div class="form-group">
+                    <label>Jenis Pasien</label>
+                    <select name="jenis_pasien" required>
                         <option value="umum" {{ old('jenis_pasien') == 'umum' ? 'selected' : '' }}>Umum</option>
                         <option value="bpjs" {{ old('jenis_pasien') == 'bpjs' ? 'selected' : '' }}>BPJS</option>
                     </select>
-                    @error('jenis_pasien') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
+                    @error('jenis_pasien') <span class="field-error">{{ $message }}</span> @enderror
                 </div>
             </div>
 
-            <div style="margin-bottom: 25px;">
-                <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Nomor Antrian</label>
-                <input type="text" id="preview_nomor" value="Otomatis" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; background-color: #f5f5f5;" disabled>
+            <div class="form-group">
+                <label>Nomor Antrian</label>
+                <input type="text" id="preview_nomor" value="Otomatis" class="readonly-input" disabled>
             </div>
 
             <div class="btn-group">
-                <button type="submit" class="btn btn-dark">Buat Antrian</button>
-                <button type="button" class="btn" onclick="closeModal()">Batal</button>
+                <button type="submit" class="btn btn-primary">Buat Antrian</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
             </div>
         </form>
     </div>
 </div>
-
-<!-- Style Modal -->
-<style>
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; }
-    .modal-box { background: #fff; padding: 24px; border-radius: 6px; width: 500px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-    .modal-title { font-size: 16px; font-weight: bold; }
-    .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #666; }
-    .modal-close:hover { color: #000; }
-</style>
 
 <script>
     // Cek jika ada error validasi ATAU ada kiriman selectedPasienId dari halaman pasien

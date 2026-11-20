@@ -5,10 +5,11 @@
     <h1 class="page-title">Stok Obat</h1>
 </div>
 
-<div style="background: #e0f2fe; color: #0369a1; padding: 12px; border-radius: 4px; margin-bottom: 20px; font-size: 13px; border: 1px solid #bae6fd;">
+<div class="alert alert-info">
     <strong>Informasi:</strong> Total stok di bawah ini hanya dihitung dari batch yang <strong>belum kedaluwarsa</strong>. Klik "Lihat Batch" untuk melihat rincian tanggal kedaluwarsa.
 </div>
 
+<div class="table-wrap">
 <table>
     <thead>
         <tr>
@@ -39,17 +40,17 @@
             <td>{{ $o->kode }}</td>
             <td>{{ $o->nama }}</td>
             <td>{{ $o->satuan }}</td>
-            <td style="{{ $stokAktif <= 10 ? 'color: red; font-weight: bold;' : 'font-weight: bold;' }}">
+            <td class="{{ $stokAktif <= 10 ? 'stock-low' : 'stock-value' }} numeric">
                 {{ $stokAktif }}
             </td>
             <td>
                 @if($stokAktif == 0)
-                    <span class="badge" style="color: red; border-color: red;">Habis</span>
+                    <span class="badge badge-danger">Habis</span>
                 @elseif($hampirKedaluwarsa)
                     <!-- Penanda Fitur O1 -->
-                    <span class="badge" style="color: #d97706; border-color: #d97706;">Hampir Kedaluwarsa</span>
+                    <span class="badge badge-near-expiry">Hampir Kedaluwarsa</span>
                 @else
-                    <span class="badge" style="color: green; border-color: green;">Aman</span>
+                    <span class="badge badge-safe">Aman</span>
                 @endif
             </td>
             <td>
@@ -58,21 +59,23 @@
         </tr>
         @empty
         <tr>
-            <td colspan="6" style="text-align: center;">Belum ada data obat.</td>
+            <td colspan="6" class="empty-state">Belum ada data obat.</td>
         </tr>
         @endforelse
     </tbody>
 </table>
+</div>
 
 @foreach($obats as $o)
     <div class="modal-overlay" id="modal-batch-{{ $o->id }}">
-        <div class="modal-box">
+        <div class="modal-box modal-box-wide">
             <div class="modal-header">
                 <div class="modal-title">Detail Batch: {{ $o->nama }}</div>
                 <button class="modal-close" onclick="closeBatchModal({{ $o->id }})">&times;</button>
             </div>
 
-            <table style="font-size: 12px;">
+            <div class="table-wrap">
+            <table class="table-compact">
                 <thead>
                     <tr>
                         <th>No. Batch</th>
@@ -94,37 +97,29 @@
                             <td>{{ $batch->jumlah }}</td>
                             <td>
                                 @if($isExpired)
-                                    <span style="color: red; font-weight: bold;">Kedaluwarsa</span>
+                                    <span class="badge badge-expired">Kedaluwarsa</span>
                                 @elseif($isNearExpiry)
-                                    <span style="color: #d97706; font-weight: bold;">Hampir Exp</span>
+                                    <span class="badge badge-near-expiry">Hampir Exp</span>
                                 @else
-                                    <span style="color: green;">Aman</span>
+                                    <span class="badge badge-safe">Aman</span>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" style="text-align: center;">Belum ada batch untuk obat ini.</td>
+                            <td colspan="4" class="empty-state">Belum ada batch untuk obat ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+            </div>
 
-            <div style="margin-top: 20px; text-align: right;">
-                <button class="btn" onclick="closeBatchModal({{ $o->id }})">Tutup</button>
+            <div class="btn-group modal-actions">
+                <button class="btn btn-secondary" onclick="closeBatchModal({{ $o->id }})">Tutup</button>
             </div>
         </div>
     </div>
 @endforeach
-
-<!-- Style Modal -->
-<style>
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; }
-    .modal-box { background: #fff; padding: 24px; border-radius: 6px; width: 600px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); max-height: 80vh; overflow-y: auto; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-    .modal-title { font-size: 16px; font-weight: bold; }
-    .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #666; }
-</style>
 
 <script>
     function openBatchModal(id) {
